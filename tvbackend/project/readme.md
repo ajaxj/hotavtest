@@ -3,6 +3,26 @@
 ## 项目说明
 ~~~
 这个项目（tvbackend）是一个 React 19 + Vite 的前端项目，在cf的page下运行。
+
+
+
+2026-10 - 2026-11 必须完成的项目 
+前项的项目：发布参考看/home/ajajx/projects/pages/readme.txt
+ https://github.com/ajaxj/react-router-starter-template
+/home/ajajx/projects/pages/r7-pages/react-router-starter-template (分支v8 v8-dev 用来开发 mv的首页的项目）
+/home/ajajx/projects/pages/r7-pages/react-router-starter-template (分支v8-sp v8-sp-dev 用来开发 mv的首页的项目）
+/home/ajajx/projects/pages/r7-pages/react-router-starter-template (分支v8-x v8-x-dev 用来开发 mv的首页的项目）
+
+后端管理后台项目：
+https://github.com/ajaxj/hotavtest.git //ajaxj 1978eeeeee
+/home/ajajx/projects/pages/vue-react-pages/hotavtest	(三个项目不同的分支）
+
+后端的项目在;
+https://gitee.com/ajaxj/go2014.git  //ajaxj eeeeeeee
+/home/ajajx/projects/gitee.com/ajaxj/go2014/ x,mv,sport 三个项目都有,api fetch gui
+
+
+
 ~~~
 
 ## 安装依赖
