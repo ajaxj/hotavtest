@@ -81,7 +81,8 @@ export const TempMovieTable = () => {
   const [editingMovie, setEditingMovie] = useState<TempMovie | null>(null) // 当前编辑的电影对象
 
   // ======== 创建电影表单状态 ========
-  const [newTempMovieName, setNewTempMovieName] = useState("") // 新电影名字
+  const [newTempMovieZh, setNewTempMovieZh] = useState("") // 新电影中文名称
+  const [newTempMovieImg, setNewTempMovieImg] = useState("") // 新电影英文图片
   const [newTempMovieFetchUrl, setNewTempMovieFetchUrl] = useState("") // 新电影抓取URL
   const [newTempMovieSrc, setNewTempMovieSrc] = useState(0) // 新电影来源
   const [newTempMovieStatus, setNewTempMovieStatus] = useState(0) // 新电影状态，默认待处理
@@ -95,7 +96,7 @@ export const TempMovieTable = () => {
   // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
   // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
   const filteredTempMovie = (data?.data || []).filter(
-    (movie) => movie.title.toLowerCase().includes(searchTerm.toLowerCase())
+    (movie) => movie.zh.toLowerCase().includes(searchTerm.toLowerCase())
     // ||                // 匹配标题
     // league.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
   )
@@ -136,12 +137,14 @@ export const TempMovieTable = () => {
 
   //添加TempMovie
   const handleCreateTempMovie = async () => {
-    if (!newTempMovieName.trim()) return
+    if (!newTempMovieZh.trim()) return
+    if (!newTempMovieImg.trim()) return
     if (!newTempMovieFetchUrl.trim()) return
     if (!newTempMovieSrc.toString()) return
 
     const payload: CreateTempMoviePayload = {
-      title: newTempMovieName,
+      zh: newTempMovieZh,
+      img: newTempMovieImg,
       fetch_url: newTempMovieFetchUrl,
       src: newTempMovieSrc,
       status: newTempMovieStatus,
@@ -149,7 +152,8 @@ export const TempMovieTable = () => {
     await createTempMovie(payload, () => {
       refetch()
       setCreateDialogOpen(false)
-      setNewTempMovieName("")
+      setNewTempMovieZh("")
+      setNewTempMovieImg("")
       setNewTempMovieFetchUrl("")
       setNewTempMovieSrc(0)
       setNewTempMovieStatus(0)
@@ -225,8 +229,8 @@ export const TempMovieTable = () => {
                 <label className="text-xs font-medium">Name</label>
                 <Input
                   placeholder="输入电影名称"
-                  value={newTempMovieName}
-                  onChange={(e) => setNewTempMovieName(e.target.value)}
+                  value={newTempMovieZh}
+                  onChange={(e) => setNewTempMovieZh(e.target.value)}
                   className="w-full"
                 />
               </div>
@@ -264,7 +268,7 @@ export const TempMovieTable = () => {
               {/* 提交按钮：创建中或标题为空时禁用 */}
               <Button
                 onClick={handleCreateTempMovie}
-                disabled={creating || !newTempMovieName.trim()}
+                disabled={creating || !newTempMovieZh.trim()}
               >
                 {creating ? "创建中..." : "创建电影"}
               </Button>
@@ -336,14 +340,14 @@ export const TempMovieTable = () => {
                   <div className="flex items-center gap-1">
 
                       <Link to={`/temp-movies/${movie.id}`}>
-                        {movie.title}
+                        {movie.zh}
                       </Link>
 
                   </div>
                 </TableCell>
-                <TableCell>{movie.category.name}</TableCell>
+                <TableCell>{movie.category.zh}</TableCell>
                 <TableCell>
-                  {/*{movie.tags.map((tag) => tag.name).join(", ") || "-"}*/}
+                  {/*{movie.tags.map((tag) => tag.zh).join(", ") || "-"}*/}
                 </TableCell>
                 {/*<TableCell>{movie.fetch_url}</TableCell>*/}
                 <TableCell>{movie.src}</TableCell>
@@ -441,11 +445,11 @@ export const TempMovieTable = () => {
                 <label className="text-xs font-medium">Name</label>
                 <Input
                   placeholder="输入电影名称"
-                  value={editingMovie.title}
+                  value={editingMovie.zh}
                   onChange={(e) =>
                     setEditingMovie({
                       ...editingMovie,
-                      title: e.target.value,
+                      zh: e.target.value,
                     })
                   }
                   className="w-full"

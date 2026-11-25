@@ -31,13 +31,13 @@ https://ui.shadcn.com/
 ## api接口项目
 ~~~
 
-/home/ajajx/projects/gitee.com/ajaxj/go2014/fynes/tvwork/tvapi
-go build -o tvapi
-./tvapi
+cd ~/projects/gitee.com/ajaxj/go2014/fynes/xwork/xapi
+go build -o xapi
+./xapi
 
 
-本地：http://localhost:37185
-//https://gin1.zhibo20.com  port:37185		// 生产环境用
+本地：http://127.0.0.1:2766
+
 
 ~~~
 

@@ -2,9 +2,12 @@
 
 export interface TempCategory {
     id: number
-    name: string
-    parent: number
+    zh: string
+    en: string
+    parent: string
+    img: string
     fetch_url: string
+    link_url: string
     src: number
     /**
      * 0:待处理
@@ -12,6 +15,7 @@ export interface TempCategory {
      * 2: 已完成
      */
     status: number
+    view: number
     total: number
     created: string
     updated: string

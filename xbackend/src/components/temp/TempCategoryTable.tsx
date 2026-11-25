@@ -75,7 +75,7 @@ export const TempCategoryTable = () => {
   const [editingCategory, setEditingCategory] = useState<TempCategory | null>(null) // 当前编辑的分类对象
 
   // ======== 创建分类表单状态 ========
-  const [newTempCategoryName, setNewTempCategoryName] = useState("") // 新分类名字
+  const [newTempCategoryZh, setNewTempCategoryZh] = useState("") // 新分类名字
   const [newTempCategoryFetchUrl, setNewTempCategoryFetchUrl] = useState("") // 新分类抓取URL
   const [newTempCategorySrc, setNewTempCategorySrc] = useState(0) // 新分类来源
   const [newTempCategoryStatus, setNewTempCategoryStatus] = useState(0) // 新分类状态
@@ -90,7 +90,7 @@ export const TempCategoryTable = () => {
   // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
   // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
   const filteredTempCategory = (data?.data || []).filter(
-    (category) => category.name.toLowerCase().includes(searchTerm.toLowerCase())
+    (category) => category.zh.toLowerCase().includes(searchTerm.toLowerCase())
     // ||                // 匹配标题
     // league.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
   )
@@ -131,12 +131,12 @@ export const TempCategoryTable = () => {
 
   //添加TempCategory
   const handleCreateTempCategory = async () => {
-    if (!newTempCategoryName.trim()) return
+    if (!newTempCategoryZh.trim()) return
     if (!newTempCategoryFetchUrl.trim()) return
     if (!newTempCategorySrc.toString()) return
 
     const payload: CreateTempCategoryPayload = {
-      name: newTempCategoryName,
+      zh: newTempCategoryZh,
       fetch_url: newTempCategoryFetchUrl,
       src: newTempCategorySrc,
       status: newTempCategoryStatus,
@@ -144,7 +144,7 @@ export const TempCategoryTable = () => {
     await createTempCategory(payload, () => {
       refetch()
       setCreateDialogOpen(false)
-      setNewTempCategoryName("")
+      setNewTempCategoryZh("")
       setNewTempCategoryFetchUrl("")
       setNewTempCategorySrc(0)
       setNewTempCategoryStatus(0)
@@ -221,8 +221,8 @@ export const TempCategoryTable = () => {
                 <label className="text-xs font-medium">Name</label>
                 <Input
                   placeholder="输入分类名称"
-                  value={newTempCategoryName}
-                  onChange={(e) => setNewTempCategoryName(e.target.value)}
+                  value={newTempCategoryZh}
+                  onChange={(e) => setNewTempCategoryZh(e.target.value)}
                   className="w-full"
                 />
               </div>
@@ -260,7 +260,7 @@ export const TempCategoryTable = () => {
               {/* 提交按钮：创建中或标题为空时禁用 */}
               <Button
                 onClick={handleCreateTempCategory}
-                disabled={creating || !newTempCategoryName.trim()}
+                disabled={creating || !newTempCategoryZh.trim()}
               >
                 {creating ? "创建中..." : "创建分类"}
               </Button>
@@ -326,7 +326,7 @@ export const TempCategoryTable = () => {
             sortedTempCategoryList.map((category) => (
               <TableRow key={category.id}>
                 <TableCell>{category.id}</TableCell>
-                <TableCell>{category.name}</TableCell>
+                <TableCell>{category.zh}</TableCell>
                 <TableCell>{category.fetch_url}</TableCell>
                 <TableCell>{category.src}</TableCell>
                 <TableCell>{category.status}</TableCell>
@@ -428,8 +428,8 @@ export const TempCategoryTable = () => {
                 <label className="text-xs font-medium">Name</label>
                 <Input
                   placeholder="输入分类名称"
-                  value={editingCategory.name}
-                  onChange={(e) => setEditingCategory({ ...editingCategory, name: e.target.value })}
+                  value={editingCategory.zh}
+                  onChange={(e) => setEditingCategory({ ...editingCategory, zh: e.target.value })}
                   className="w-full"
                 />
               </div>

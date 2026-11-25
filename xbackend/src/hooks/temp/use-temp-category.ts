@@ -7,8 +7,7 @@ import { toast } from "@/components/ui/toast.tsx"
  * 创建 Tv TempCategory请求体
  */
 export interface CreateTempCategoryPayload {
-  // parent: number
-  name: string
+  zh: string
   fetch_url: string
   src: number
   status: number
@@ -83,7 +82,7 @@ export const useCreateTempCategory = ()=>{
         // 构造请求体：设置默认值，展开用户数据，最后对标题去空格
 
         const categoryPayload = {
-          name: payload.name.trim(),
+          zh: payload.zh.trim(),
           fetch_url: payload.fetch_url.trim(),
           src: payload.src,
           status: payload.status,

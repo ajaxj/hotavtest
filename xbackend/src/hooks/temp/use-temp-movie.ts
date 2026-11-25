@@ -7,8 +7,8 @@ import { toast } from "@/components/ui/toast.tsx"
  * 创建 Tv TempMovie请求体
  */
 export interface CreateTempMoviePayload {
-  title: string
-  // img: string
+  zh: string
+  img: string
   fetch_url: string
   src: number
   status: number
@@ -83,7 +83,8 @@ export const useCreateTempMovie = () => {
         // 构造请求体：设置默认值，展开用户数据，最后对标题去空格
 
         const moviePayload = {
-          title: payload.title.trim(),
+          zh: payload.zh.trim(),
+          img: payload.img.trim(),
           fetch_url: payload.fetch_url.trim(),
           src: payload.src,
           status: payload.status,
@@ -184,7 +185,10 @@ export const useTempMovieDetail = (id?: number) => {
   }, [id])
 
   useEffect(() => {
-    fetch()
+    const loadData = async () => {
+      await fetch()
+    }
+    loadData()
   }, [fetch])
 
   return { data, loading, error, refetch: fetch }

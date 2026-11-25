@@ -1,4 +1,9 @@
-
+// {
+//   "id": 37560,
+//   "name": "Granny Cumming-xh",
+//   "fetch_url": "https://zh.xhamster.com/tags/granny-cumming",
+//   "src": 1
+// },
 export interface TempTag {
     id: number
     name: string

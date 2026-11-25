@@ -102,6 +102,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/temp/category-list",
+        element: (
+          // <ProtectedRoute>
+            <TempCategoryList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
         path: "/temp/movie-list",
         element: (
           // <ProtectedRoute>
