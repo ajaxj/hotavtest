@@ -19,6 +19,7 @@ import TempMovieDetail from "@/pages/temp/TempMovieDetail.tsx"
 import CategoryList from "@/pages/mv/CategoryList.tsx"
 import MovieList from "@/pages/mv/MovieList.tsx"
 import TagList from "@/pages/mv/TagList.tsx"
+import TempMovieListByStatus from "@/pages/temp/TempMovieListByStatus.tsx"
 
 export const router = createBrowserRouter([
   {
@@ -114,6 +115,14 @@ export const router = createBrowserRouter([
         element: (
           // <ProtectedRoute>
             <TempMovieList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/temp/movie-list-by-status",
+        element: (
+          // <ProtectedRoute>
+            <TempMovieListByStatus />
           // </ProtectedRoute>
         ),
       },

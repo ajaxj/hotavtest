@@ -20,10 +20,11 @@ export interface CreateTempMoviePayload {
 const fetchTempCategories = async (
   page: number = 0,
   pageSize: number = 10,
-  src: number =0
+  src: number =0,
+  status: number =0,
 ): Promise<TempMoviePage> => {
   // 构造请求 URL，后端页码从 1 开始，所以 page + 1
-  const url = `${API_ENDPOINTS.TEMP_MOVIES}?page=${page + 1}&size=${pageSize}&src=${src}`
+  const url = `${API_ENDPOINTS.TEMP_MOVIES}?page=${page + 1}&size=${pageSize}&src=${src}&status=${status}`
   const response = await apiFetch(url, { method: "GET" })
   if (!response.ok) {
     throw new Error(`获取 Temp 影片列表失败，状态码：${response.status}`)
@@ -32,7 +33,7 @@ const fetchTempCategories = async (
   return response.json()
 }
 
-export const useTempMovies = (pageIndex: number, pageSize: number,src: number) => {
+export const useTempMovies = (pageIndex: number, pageSize: number,src: number,status: number) => {
   // 任务分页数据状态
   const [data, setData] = useState<TempMoviePage | null>(null)
   // 加载中状态
@@ -45,7 +46,7 @@ export const useTempMovies = (pageIndex: number, pageSize: number,src: number) =
     setLoading(true)
     setError(null)
     try {
-      const result = await fetchTempCategories(pageIndex, pageSize,src)
+      const result = await fetchTempCategories(pageIndex, pageSize,src,status)
       setData(result)
     } catch (err) {
       setError(err as Error)
@@ -53,7 +54,7 @@ export const useTempMovies = (pageIndex: number, pageSize: number,src: number) =
       // 无论成功失败，最终都关闭加载状态
       setLoading(false)
     }
-  }, [pageIndex, pageSize])
+  }, [pageIndex, pageSize,src,status])
 
   // 副作用：在 fetch 函数变化时自动加载数据
   useEffect(() => {

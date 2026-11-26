@@ -21,8 +21,13 @@ export const API_ENDPOINTS = {
 
   TEMP_CATEGORIES: `${API_BASE_URL}/v1/temp/categories`,
   TEMP_TAGS: `${API_BASE_URL}/v1/temp/tags`,
+  
   TEMP_MOVIES: `${API_BASE_URL}/v1/temp/movies`,
+  CMD_TEMP_MOVIE_DETAIL_BY_ID: `${API_BASE_URL}/v1/cmd/temp/movies`,  //PUT+ID 点击抓取电影的详情页和具体的播放地址
+
   TEMP_TV_RES: `${API_BASE_URL}/v1/temp/tv/res`,
+
+
 }
 
 // API 请求配置选项接口，继承原生 RequestInit

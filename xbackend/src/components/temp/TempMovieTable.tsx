@@ -88,7 +88,7 @@ export const TempMovieTable = () => {
   const [newTempMovieStatus, setNewTempMovieStatus] = useState(0) // 新电影状态，默认待处理
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useTempMovies(page, pageSize,1) //查询电影列表
+  const { data, loading, error, refetch } = useTempMovies(page, pageSize,1,0) //查询电影列表
   const { deleteTempMovie, loading: deleting } = useDeleteTempMovie() //删除电影
   const { createTempMovie, loading: creating } = useCreateTempMovie() //添加电影
   const { updateTempMovie, loading: updating } = useUpdateTempMovie() //更新电影

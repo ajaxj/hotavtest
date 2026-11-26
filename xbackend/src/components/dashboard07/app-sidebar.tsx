@@ -105,6 +105,10 @@ const data = {
           url: "/temp/movie-list",
         },
         {
+          title: "电影列表（按状态分类）",
+          url: "/temp/movie-list-by-status",
+        },
+        {
           title: "标签列表",
           url: "/temp/tag-list",
         },
