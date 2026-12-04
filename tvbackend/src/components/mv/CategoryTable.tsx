@@ -1,11 +1,12 @@
 import {
   useCategories,
+  type CreateCategoryPayload,
   useDeleteCategory,
   useCreateCategory,
   useUpdateCategory,
-  type CreateCategoryPayload,
 } from "@/hooks/mv/use-category"
 import type { Category } from "@/types"
+// UI 组件：表格相关
 import {
   Table,
   TableBody,
@@ -15,10 +16,11 @@ import {
   TableHeader,
   TableHead,
 } from "@/components/ui/table"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button.tsx"
 import {
-  ChevronRightIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   PencilIcon,
   PlusIcon,
   SearchIcon,
@@ -34,128 +36,109 @@ import {
 } from "@/components/ui/dialog.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { toast } from "@/components/ui/toast.tsx"
+import { Link } from "react-router-dom"
+
+/** 可排序的字段类型 */
+type SortField = "id" | "src"
+/** 排序方向：asc-升序，desc-降序 */
+type SortOrder = "asc" | "desc"
+
+/**
+ * 表头排序图标组件
+ * 当字段是当前排序字段时，显示升序/降序箭头
+ */
+const SortIcon = ({
+                    field,
+                    sortField,
+                    sortOrder,
+                  }: {
+  field: SortField
+  sortField: SortField
+  sortOrder: SortOrder
+}) => {
+  // 如果不是当前排序字段，不显示图标
+  if (sortField !== field) return null
+  // 根据排序方向显示上箭头或下箭头
+  return sortOrder === "asc" ? (
+    <ChevronUpIcon className="ml-1 inline size-3" />
+  ) : (
+    <ChevronDownIcon className="ml-1 inline size-3" />
+  )
+}
 
 export const CategoryTable = () => {
-  const [page] = useState(0)
-  const [pageSize] = useState(100)
+  const [page, setPage] = useState(0)
+  const [pageSize] = useState(15)
 
-  const [searchTerm, setSearchTerm] = useState("")
+  // ======== 搜索与排序状态 ========
+  const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
+  const [sortField, setSortField] = useState<SortField>("id") // 排序字段，默认按ID
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
 
-  const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set())
+  // ======== 弹窗状态 ========
+  const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建联赛弹窗开关
+  const [editDialogOpen, setEditDialogOpen] = useState(false) // 编辑分类弹窗开关
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null) // 当前编辑的分类对象
 
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  const [editDialogOpen, setEditDialogOpen] = useState(false)
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null)
+  // ======== 创建分类表单状态 ========
+  const [newCategoryName, setNewCategoryName] = useState("") // 新分类名字
 
-  const [newCategoryName, setNewCategoryName] = useState("")
-  const [newCategoryParent, setNewCategoryParent] = useState(0)
+  // ======== 调用自定义 Hooks ========
+  const { data, loading, error, refetch } = useCategories(page, pageSize, 1) //查询分类列表
+  const { deleteCategory, loading: deleting } = useDeleteCategory() //删除分类
+  const { createCategory, loading: creating } = useCreateCategory() //添加分类
+  const { updateCategory, loading: updating } = useUpdateCategory() //更新分类
 
-  const { data, loading, error, refetch } = useCategories(page, pageSize, 1)
-  const { deleteCategory, loading: deleting } = useDeleteCategory()
-  const { createCategory, loading: creating } = useCreateCategory()
-  const { updateCategory, loading: updating } = useUpdateCategory()
+                                                                                                                                                                                                                  // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
+  // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
+  const filteredCategoryList = (data?.data || []).filter(
+    (category) => category.name.toLowerCase().includes(searchTerm.toLowerCase())
+    // ||                // 匹配标题
+    // league.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
+  )
 
-  const allCategories = data?.data || []
-
-  const { rootCategories, childrenMap } = useMemo(() => {
-    const childrenMap = new Map<number, Category[]>()
-    const rootCategories: Category[] = []
-
-    for (const cat of allCategories) {
-      if (cat.parent === 0) {
-        rootCategories.push(cat)
-      } else {
-        const list = childrenMap.get(cat.parent) || []
-        list.push(cat)
-        childrenMap.set(cat.parent, list)
-      }
+  // ======== 前端排序 ========
+  // 使用展开运算符创建副本，避免修改原数组
+  const sortedCategoryList = [...filteredCategoryList].sort((a, b) => {
+    let comparison = 0
+    switch (sortField) {
+      // case "zh":
+      //   comparison = a.zh.localeCompare(b.zh)                                  // 联赛名称按字符串排序
+      //   break
+      case "id":
+        comparison = a.id - b.id // ID按数字排序
+        break
     }
+    // 根据排序方向取正或负值
+    return sortOrder === "asc" ? comparison : -comparison
+  })
 
-    rootCategories.sort((a, b) => a.id - b.id)
-    for (const [key, list] of childrenMap) {
-      list.sort((a, b) => a.id - b.id)
-      childrenMap.set(key, list)
+  /**
+   * 处理表头点击排序
+   * 逻辑：点击同一列切换排序方向，点击不同列重置为升序
+   */
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      // 同一列：切换升序/降序
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc")
+    } else {
+      // 不同列：设为新字段，默认升序
+      setSortField(field)
+      setSortOrder("asc")
     }
-
-    return { rootCategories, childrenMap }
-  }, [allCategories])
-
-  const filteredRootCategories = useMemo(() => {
-    if (!searchTerm.trim()) return rootCategories
-
-    const term = searchTerm.toLowerCase()
-    const matchRoot = rootCategories.filter((c) =>
-      c.name.toLowerCase().includes(term)
-    )
-    const matchedChildIds = new Set<number>()
-    for (const [parentId, children] of childrenMap) {
-      if (children.some((c) => c.name.toLowerCase().includes(term))) {
-        matchedChildIds.add(parentId)
-      }
-    }
-    const result = [...matchRoot]
-    for (const root of rootCategories) {
-      if (matchedChildIds.has(root.id) && !result.includes(root)) {
-        result.push(root)
-      }
-    }
-    result.sort((a, b) => a.id - b.id)
-    return result
-  }, [rootCategories, childrenMap, searchTerm])
-
-  const filteredChildrenMap = useMemo(() => {
-    if (!searchTerm.trim()) return childrenMap
-
-    const term = searchTerm.toLowerCase()
-    const result = new Map<number, Category[]>()
-    for (const [parentId, children] of childrenMap) {
-      const matched = children.filter((c) =>
-        c.name.toLowerCase().includes(term)
-      )
-      if (matched.length > 0) {
-        result.set(parentId, matched)
-      } else {
-        const parent = rootCategories.find((r) => r.id === parentId)
-        if (parent && parent.name.toLowerCase().includes(term)) {
-          result.set(parentId, children)
-        }
-      }
-    }
-    return result
-  }, [childrenMap, rootCategories, searchTerm])
-
-  const toggleExpand = (id: number) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
   }
 
-  const expandAll = () => {
-    setExpandedIds(new Set(rootCategories.map((r) => r.id)))
-  }
-
-  const collapseAll = () => {
-    setExpandedIds(new Set())
-  }
-
+  //添加分类
   const handleCreateCategory = async () => {
     if (!newCategoryName.trim()) return
 
     const payload: CreateCategoryPayload = {
       name: newCategoryName,
-      parent: newCategoryParent,
     }
     await createCategory(payload, () => {
       refetch()
       setCreateDialogOpen(false)
       setNewCategoryName("")
-      setNewCategoryParent(0)
       toast.add({
         type: "success",
         description: "添加分类成功",
@@ -163,130 +146,55 @@ export const CategoryTable = () => {
     })
   }
 
+  //更新分类
   const handleEditCategory = async () => {
     if (!editingCategory) return
-    await updateCategory(
-      { id: editingCategory.id, updates: editingCategory },
-      () => {
-        refetch()
-        setEditDialogOpen(false)
-        setEditingCategory(null)
-      }
-    )
+    await updateCategory({ id: editingCategory.id, updates: editingCategory }, () => {
+      refetch()
+      setEditDialogOpen(false)
+      setEditingCategory(null)
+    })
   }
 
+  /**
+   * 打开编辑弹窗
+   * 使用对象展开创建任务副本，避免直接修改原数据
+   */
   const openEditDialog = (category: Category) => {
     setEditingCategory({ ...category })
     setEditDialogOpen(true)
   }
 
+  //删除分类
   const handleDeleteCategory = async (id: number) => {
     await deleteCategory(id, () => {
       refetch()
     })
   }
 
+  // 计算总页数（向上取整）
+  const totalPages = data ? Math.ceil(data.total / pageSize) : 0
+
+  // 错误状态渲染
   if (error) {
     return <div className="p-4 text-destructive">Error: {error.message}</div>
-  }
-
-  const renderRow = (category: Category, depth: number, isParent: boolean): React.ReactNode => {
-    const hasChildren = isParent && filteredChildrenMap.has(category.id)
-    const isExpanded = expandedIds.has(category.id)
-    const children = hasChildren ? filteredChildrenMap.get(category.id)! : []
-
-    return (
-      <>
-        <TableRow key={category.id} className="group">
-          <TableCell style={{ paddingLeft: `${depth * 20 + 12}px` }}>
-            <div className="flex items-center gap-1">
-              {hasChildren ? (
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(category.id)}
-                  className="inline-flex size-5 items-center justify-center rounded hover:bg-muted"
-                >
-                  <ChevronRightIcon
-                    className={`size-3 transition-transform ${
-                      isExpanded ? "rotate-90" : ""
-                    }`}
-                  />
-                </button>
-              ) : (
-                <span className="inline-block size-5" />
-              )}
-              <span className="font-medium">{category.id}</span>
-            </div>
-          </TableCell>
-          <TableCell>
-            <span className={depth === 0 ? "font-semibold" : ""}>
-              {category.name}
-            </span>
-          </TableCell>
-          <TableCell>
-            {category.parent === 0 ? (
-              <span className="inline-flex items-center rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                主分类
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                子分类 -&gt; #{category.parent}
-              </span>
-            )}
-          </TableCell>
-          <TableCell>
-            <div className="flex gap-1">
-              {category.parent > 0 && (
-                <>
-                  <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    onClick={() => openEditDialog(category)}
-                    disabled={updating}
-                  >
-                    <PencilIcon className="size-3" />
-                  </Button>
-                  <Button
-                    size="icon-xs"
-                    variant="ghost"
-                    onClick={() => handleDeleteCategory(category.id)}
-                    disabled={deleting}
-                  >
-                    <TrashIcon className="size-3" />
-                  </Button>
-                </>
-              )}
-            </div>
-          </TableCell>
-        </TableRow>
-        {hasChildren &&
-          isExpanded &&
-          children.map((child) => renderRow(child, depth + 1, false))}
-      </>
-    )
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <div className="relative max-w-sm">
-            <SearchIcon className="absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
-            <Input
-              placeholder="搜索分类..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-8"
-            />
-          </div>
-          <Button size="xs" variant="outline" onClick={expandAll}>
-            全部展开
-          </Button>
-          <Button size="xs" variant="outline" onClick={collapseAll}>
-            全部折叠
-          </Button>
+        {/* 搜索输入框 */}
+        <div className="relative max-w-sm flex-1">
+          <SearchIcon className="absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
+          <Input
+            placeholder="搜索子..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-8" // 左侧内边距留出图标位置
+          />
         </div>
-        <h1 className="text-2xl font-bold">Src1的分类列表</h1>
+        <h1 className="text-2xl font-bold">Src1的子列表</h1>
+        {/* 创建Sub弹窗 */}
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger>
             <Button>
@@ -309,24 +217,15 @@ export const CategoryTable = () => {
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-medium">
-                  Parent (0 = 主分类)
-                </label>
-                <Input
-                  placeholder="输入父分类ID，0表示主分类"
-                  value={newCategoryParent}
-                  onChange={(e) =>
-                    setNewCategoryParent(Number(e.target.value))
-                  }
-                  className="w-full"
-                />
-              </div>
+
             </div>
             <DialogFooter>
+              {/* 提交按钮：创建中或标题为空时禁用 */}
               <Button
                 onClick={handleCreateCategory}
-                disabled={creating || !newCategoryName.trim()}
+                disabled={
+                  creating || !newCategoryName.trim()
+                }
               >
                 {creating ? "创建中..." : "创建分类"}
               </Button>
@@ -335,58 +234,159 @@ export const CategoryTable = () => {
         </Dialog>
       </div>
 
+      {/* ========== 表格 ========== */}
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[120px]">ID</TableHead>
+            <TableHead
+              className="cursor-pointer hover:bg-muted/50"
+              onClick={() => handleSort("id")}
+            >
+              ID{" "}
+              <SortIcon
+                field="id"
+                sortField={sortField}
+                sortOrder={sortOrder}
+              />
+            </TableHead>
             <TableHead>Name</TableHead>
-            <TableHead className="w-[160px]">类型</TableHead>
-            <TableHead className="w-[120px]">Actions</TableHead>
+
+
+            {/*<TableHead>Tags</TableHead>*/}
+            {/*<TableHead*/}
+            {/*  className="cursor-pointer hover:bg-muted/50"*/}
+            {/*  onClick={() => handleSort("src")}*/}
+            {/*>*/}
+            {/*  Src{" "}*/}
+            {/*  <SortIcon*/}
+            {/*    field="src"*/}
+            {/*    sortField={sortField}*/}
+            {/*    sortOrder={sortOrder}*/}
+            {/*  />*/}
+            {/*</TableHead>*/}
+            {/*<TableHead>Status</TableHead>*/}
+            <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
+          {/* 加载中状态 */}
           {loading ? (
             <TableRow>
               <TableCell
-                colSpan={4}
+                colSpan={3}
                 className="text-center text-muted-foreground"
               >
                 加载中...
               </TableCell>
             </TableRow>
-          ) : filteredRootCategories.length === 0 ? (
+          ) : sortedCategoryList.length === 0 ? (
+            // 空数据状态
             <TableRow>
               <TableCell
-                colSpan={4}
+                colSpan={3}
                 className="text-center text-muted-foreground"
               >
                 暂无分类
               </TableCell>
             </TableRow>
           ) : (
-            filteredRootCategories.map((category) =>
-              renderRow(category, 0, true)
-            )
+            sortedCategoryList.map((category) => (
+              <TableRow key={category.id}>
+                <TableCell>{category.id}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    <Link to={`/categories/${category.id}`}>{category.name}</Link>
+                  </div>
+                </TableCell>
+
+
+                <TableCell>
+                  <div className="flex gap-1">
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      onClick={() => openEditDialog(category)}
+                      disabled={updating}
+                    >
+                      <PencilIcon className="size-3" />
+                    </Button>
+
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      onClick={() => handleDeleteCategory(category.id)}
+                      disabled={deleting}
+                    >
+                      <TrashIcon className="size-3" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))
           )}
         </TableBody>
 
+        {/* 表格底部：分页控件 */}
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={4} className="text-center">
-              <span className="text-xs text-muted-foreground">
-                共 {rootCategories.length} 个主分类，{allCategories.length}{" "}
-                个分类
-              </span>
+            <TableCell colSpan={2} className="text-center">
+              <div className="flex items-center justify-center gap-2">
+                {/* 首页按钮 */}
+                <Button
+                  size="xs"
+                  variant="outline"
+                  onClick={() => setPage(0)}
+                  disabled={page === 0 || loading}
+                >
+                  首页
+                </Button>
+                {/* 上一页按钮 */}
+                <Button
+                  size="xs"
+                  variant="outline"
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={page === 0 || loading}
+                >
+                  上一页
+                </Button>
+                {/* 页码信息显示 */}
+                <span className="text-xs text-muted-foreground">
+                  第 {page + 1} 页 / 共 {totalPages} 页 (共 {data?.total || 0}{" "}
+                  条)
+                </span>
+                {/* 下一页按钮 */}
+                <Button
+                  size="xs"
+                  variant="outline"
+                  onClick={() =>
+                    setPage((p) => Math.min(totalPages - 1, p + 1))
+                  }
+                  disabled={page >= totalPages - 1 || loading}
+                >
+                  下一页
+                </Button>
+                {/* 尾页按钮 */}
+                <Button
+                  size="xs"
+                  variant="outline"
+                  onClick={() => setPage(Math.max(0, totalPages - 1))}
+                  disabled={page >= totalPages - 1 || loading}
+                >
+                  尾页
+                </Button>
+              </div>
             </TableCell>
           </TableRow>
         </TableFooter>
       </Table>
 
+      {/* ========== 编辑联赛弹窗 ========== */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>编辑分类</DialogTitle>
+            <DialogTitle>编辑电影</DialogTitle>
           </DialogHeader>
+          {/* 仅当 editingCategory 存在时渲染表单 */}
           {editingCategory && (
             <div className="space-y-4">
               <div>
@@ -404,25 +404,11 @@ export const CategoryTable = () => {
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-medium">
-                  Parent (0 = 主分类)
-                </label>
-                <Input
-                  placeholder="输入父分类ID"
-                  value={editingCategory.parent}
-                  onChange={(e) =>
-                    setEditingCategory({
-                      ...editingCategory,
-                      parent: Number(e.target.value),
-                    })
-                  }
-                  className="w-full"
-                />
-              </div>
+
             </div>
           )}
           <DialogFooter>
+            {/* 更新按钮 */}
             <Button onClick={handleEditCategory} disabled={updating}>
               {updating ? "更新中..." : "更新"}
             </Button>

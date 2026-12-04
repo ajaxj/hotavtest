@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/toast.tsx"
  */
 export interface CreateCategoryPayload {
   name: string
-  parent: number
+  // parent: number
 }
 
 const fetchCategories = async (
@@ -82,7 +82,7 @@ export const useCreateCategory = () => {
 
         const categoryPayload = {
           name: payload.name.trim(),
-          parent: payload.parent,
+          // parent: payload.parent,
         }
 
         const res = await apiFetch(API_ENDPOINTS.CATEGORIES, {

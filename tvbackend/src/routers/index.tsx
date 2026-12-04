@@ -7,7 +7,7 @@ import Layout from "@/layouts/default.tsx"
 // import { ProtectedRoute } from "@/components/ProtectedRoute"
 import TaskList from "@/pages/sys/TaskList.tsx"
 import LogInfoList from "@/pages/sys/LogInfoList.tsx"
-import TempCategoryList from "@/pages/temp/TempCategoryList.tsx"
+
 import TempCategoryListSrc2 from "@/pages/temp/src2/TempCategoryList.tsx"
 import TempMovieListSrc2 from "@/pages/temp/src2/TempMovieList.tsx"
 import TempTagList from "@/pages/temp/TempTagList.tsx"
@@ -19,6 +19,7 @@ import TempMovieDetail from "@/pages/temp/TempMovieDetail.tsx"
 import CategoryList from "@/pages/mv/CategoryList.tsx"
 import MovieList from "@/pages/mv/MovieList.tsx"
 import TagList from "@/pages/mv/TagList.tsx"
+
 
 export const router = createBrowserRouter([
   {
@@ -93,6 +94,7 @@ export const router = createBrowserRouter([
           // </ProtectedRoute>
         ),
       },
+
       {
         path: "/mv/tag-list",
         element: (

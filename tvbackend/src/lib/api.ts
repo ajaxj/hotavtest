@@ -23,6 +23,7 @@ export const API_ENDPOINTS = {
   CATEGORIES: `${API_BASE_URL}/v1/categories`,
   MOVIES: `${API_BASE_URL}/v1/movies`,
   TAGS: `${API_BASE_URL}/v1/tags`,
+  SUBS: `${API_BASE_URL}/v1/subs`,
 
   TEMP_CATEGORIES: `${API_BASE_URL}/v1/temp/categories`,
   TEMP_TAGS: `${API_BASE_URL}/v1/temp/tags`,

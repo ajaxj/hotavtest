@@ -1,14 +1,17 @@
-// {
-//   "id": 1,
-//   "name": "魔幻/科幻",
-//   "parent": 0
-// },
+import type { Tag } from "@/types"
+
 
 export interface Category {
   id: number
   name: string
   parent: number
-  parent_category?: Category
+  fetch_url: string
+  src: number
+  status: number
+  total: number
+  created: string
+  updated: string
+  tags?: Tag[]
 }
 
 export interface CategoryPage {
