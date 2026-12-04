@@ -14,10 +14,12 @@ export interface CreateMoviePayload {
 const fetchMovies = async (
   page: number = 0,
   pageSize: number = 10,
-  src: number = 0
+  src: number = 0,
+  category_id: number = 0,
+
 ): Promise<MoviePage> => {
   // 构造请求 URL，后端页码从 1 开始，所以 page + 1
-  const url = `${API_ENDPOINTS.MOVIES}?page=${page + 1}&size=${pageSize}&src=${src}`
+  const url = `${API_ENDPOINTS.MOVIES}?page=${page + 1}&size=${pageSize}&src=${src}&cid=${category_id}`
   const response = await apiFetch(url, { method: "GET" })
   if (!response.ok) {
     throw new Error(`获取 Movie 影片列表失败，状态码：${response.status}`)
@@ -29,7 +31,8 @@ const fetchMovies = async (
 export const useMovies = (
   pageIndex: number,
   pageSize: number,
-  src: number
+  src: number,
+  category_id: number = 0,
 ) => {
   // 任务分页数据状态
   const [data, setData] = useState<MoviePage | null>(null)
@@ -43,7 +46,7 @@ export const useMovies = (
     setLoading(true)
     setError(null)
     try {
-      const result = await fetchMovies(pageIndex, pageSize, src)
+      const result = await fetchMovies(pageIndex, pageSize, src, category_id)
       setData(result)
     } catch (err) {
       setError(err as Error)
@@ -51,7 +54,7 @@ export const useMovies = (
       // 无论成功失败，最终都关闭加载状态
       setLoading(false)
     }
-  }, [pageIndex, pageSize])
+  }, [pageIndex, pageSize, src, category_id])
 
   // 副作用：在 fetch 函数变化时自动加载数据
   useEffect(() => {
@@ -152,12 +155,15 @@ export const useUpdateMovie = () => {
 }
 
 const fetchMovieDetail = async (id: number): Promise<Movie> => {
-  const url = `${API_ENDPOINTS.MOVIES}/${id}`
+  // 详情接口 /movies/:id 只返回扁平字段，不包含 category / tags / res 等关联数据；
+  // 列表接口支持按 id 过滤且会预加载关联数据，因此用它获取完整（含播放资源 res）的影片信息
+  const url = `${API_ENDPOINTS.MOVIES}?id=${id}&page=1&size=1`
   const response = await apiFetch(url, { method: "GET" })
   if (!response.ok) {
     throw new Error(`获取 Movie 影片详情失败，状态码：${response.status}`)
   }
-  return response.json()
+  const page: MoviePage = await response.json()
+  return page?.data?.[0] as Movie
 }
 
 export const useMovieDetail = (id?: number) => {

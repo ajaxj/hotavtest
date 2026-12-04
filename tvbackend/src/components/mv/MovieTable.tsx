@@ -66,7 +66,12 @@ const SortIcon = ({
   )
 }
 
-export const MovieTable = () => {
+interface MovieTableProps {
+  categoryId?: number
+  categoryName?: string
+}
+
+export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
   const [page, setPage] = useState(0)
   const [pageSize] = useState(15)
 
@@ -86,7 +91,7 @@ export const MovieTable = () => {
 
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useMovies(page, pageSize,1) //查询电影列表
+  const { data, loading, error, refetch } = useMovies(page, pageSize, 1, categoryId ?? 0) //查询电影列表（按分类过滤，0 表示不过滤）
   const { deleteMovie, loading: deleting } = useDeleteMovie() //删除电影
   const { createMovie, loading: creating } = useCreateMovie() //添加电影
   const { updateMovie, loading: updating } = useUpdateMovie() //更新电影
@@ -94,7 +99,10 @@ export const MovieTable = () => {
   // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
   // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
   const filteredTempMovie = (data?.data || []).filter(
-    (movie) => movie.title.toLowerCase().includes(searchTerm.toLowerCase())
+    (movie) =>
+      (movie.title ?? "")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
     // ||                // 匹配标题
     // league.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
   )
@@ -199,7 +207,9 @@ export const MovieTable = () => {
             className="pl-8" // 左侧内边距留出图标位置
           />
         </div>
-        <h1 className="text-2xl font-bold">电影列表</h1>
+        <h1 className="text-2xl font-bold">
+          {categoryName ? `${categoryName} 的电影列表` : "电影列表"}
+        </h1>
         {/* 创建TempMovie弹窗 */}
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger>
@@ -300,15 +310,21 @@ export const MovieTable = () => {
                 <TableCell>{movie.id}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    <Link to={`/movies/${movie.id}`}>{movie.title}</Link>
+                    <Link
+                      to={`/mv/movies/${movie.id}`}
+                      className="text-primary hover:underline"
+                    >
+                      {movie.title}
+                    </Link>
                   </div>
                 </TableCell>
                 <TableCell>
-                  {movie.category.name}--(
-                  {movie.category.parent_category?.name ?? "-"})
+                  {movie.category?.name ?? "-"}
                 </TableCell>
                 <TableCell>
-                  {movie.tags.map((tag) => tag.name).join(", ") || "-"}
+                  {(movie.tags ?? [])
+                    .map((tag) => tag.name)
+                    .join(", ") || "-"}
                 </TableCell>
                 {/*<TableCell>{movie.fetch_url}</TableCell>*/}
 

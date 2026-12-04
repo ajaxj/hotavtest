@@ -295,7 +295,13 @@ export const CategoryTable = () => {
                 <TableCell>{category.id}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    <Link to={`/categories/${category.id}`}>{category.name}</Link>
+                    <Link
+                      to={`/movies/${category.id}`}
+                      state={{ categoryName: category.name }}
+                      className="text-primary hover:underline"
+                    >
+                      {category.name}
+                    </Link>
                   </div>
                 </TableCell>
 
