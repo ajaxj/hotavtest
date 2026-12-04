@@ -355,7 +355,16 @@ export const CountryTable = () => {
                 <TableCell>{country.zh}</TableCell>
                 <TableCell>{country.gb}</TableCell>
                 <TableCell>{country.en}</TableCell>
-                <TableCell>{country.image}</TableCell>
+                <TableCell>
+                  <TableCell>
+                    <img
+                      src={`/data/ns/fb/${country.icon}`}
+                      alt={country.zh}
+                      className="w-8 h-8 rounded-full"
+                    />
+
+                  </TableCell>
+                </TableCell>
                 <TableCell>{country.tag}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
@@ -494,14 +503,14 @@ export const CountryTable = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-medium">Image</label>
+                  <label className="text-xs font-medium">Image</label>
                 <Input
                   placeholder="输入国家图片"
-                  value={editingCountry.image}
+                  value={editingCountry.icon}
                   onChange={(e) =>
                     setEditingCountry({
                       ...editingCountry,
-                      image: e.target.value,
+                      icon: e.target.value,
                     })
                   }
                   className="w-full"

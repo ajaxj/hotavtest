@@ -355,7 +355,13 @@ export const CountryTable = () => {
                 <TableCell>{country.zh}</TableCell>
                 <TableCell>{country.gb}</TableCell>
                 <TableCell>{country.en}</TableCell>
-                <TableCell>{country.icon}</TableCell>
+                <TableCell>
+                  <img
+                    src={`/data/ns/nba${country.icon}`}
+                    alt={country.zh}
+                    className="w-8 h-8 rounded-full"
+                  />
+                </TableCell>
                 <TableCell>{country.tag}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">

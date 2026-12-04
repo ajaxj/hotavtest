@@ -6,7 +6,7 @@ interface NsFbCountry {
   zh: string
   gb: string
   en: string
-  image: string
+  icon: string
   tag: number
 
 }
