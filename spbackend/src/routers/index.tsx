@@ -14,7 +14,9 @@ import MatchList from "@/pages/titan/fb/MatchList.tsx"
 import CountryList from "@/pages/ns/fb/CountryList.tsx"
 import BsCountryList from "@/pages/ns/bs/CountryList.tsx"
 import BsLeagueList from "@/pages/ns/bs/LeagueList.tsx"
+import BsLeagueByCountryList from "@/pages/ns/bs/LeagueByCountryList.tsx"
 import BsTeamList from "@/pages/ns/bs/TeamList.tsx"
+import BsTeamByLeagueList from "@/pages/ns/bs/TeamByLeagueList.tsx"
 import ArticleList from "@/pages/article/ArticleList.tsx"
 import CategoryList from "@/pages/article/CategoryList.tsx"
 import FetchSiteList from "@/pages/sys/FetchSiteList.tsx"
@@ -153,6 +155,24 @@ export const router = createBrowserRouter([
         element: (
           // <ProtectedRoute>
           <BsLeagueList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        // 按国家筛选联赛列表：路由参数 countryId 透传给 LeagueTable 作为过滤条件
+        path: "/ns/bs/leagues/:countryId",
+        element: (
+          // <ProtectedRoute>
+          <BsLeagueByCountryList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        // 按联赛筛选球队列表：路由参数 leagueId（联赛 lid）透传给 TeamTable 作为过滤条件
+        path: "/ns/bs/teams/:leagueId",
+        element: (
+          // <ProtectedRoute>
+          <BsTeamByLeagueList />
           // </ProtectedRoute>
         ),
       },

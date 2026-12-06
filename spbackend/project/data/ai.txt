@@ -1,0 +1,5 @@
+
+
+`${API_BASE_URL}/v1/ns/bs/teams?league_id=${league.lid}`,
+通过传递参数league lid 来筛选出对应的球队列表，并完成组件和分页功能，
+api地址参考 `${API_BASE_URL}/v1/ns/bs/teams?league_id=${league.lid}`,

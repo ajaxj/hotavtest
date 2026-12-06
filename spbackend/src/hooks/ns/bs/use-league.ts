@@ -16,20 +16,44 @@ export interface CreateNsBsLeaguePayload {
 }
 
 
-const fetchNsBsLeagues = async (page:number =0 ,pageSize:number=10):Promise<NsBsLeaguePage> => {
-  // 构造请求 URL，后端页码从 1 开始，所以 page + 1
-  const url = `${API_ENDPOINTS.NS_BS_LEAGUES}?page=${page + 1}&size=${pageSize}`
+const fetchNsBsLeagues = async (
+  page: number = 0,
+  pageSize: number = 10,
+  keyword: string = "",
+  countryId: number = 0
+): Promise<NsBsLeaguePage> => {
+  const trimmedKeyword = keyword.trim()
+  // 国家过滤参数：传入大于 0 的国家 ID 时拼接，否则不过滤
+  const countryFilter = countryId > 0 ? `&country_id=${countryId}` : ""
+  let url: string
+  if (trimmedKeyword) {
+    // 服务端全量搜索：返回所有匹配的联赛
+    url = `${API_ENDPOINTS.NS_BS_LEAGUES}?keyword=${encodeURIComponent(trimmedKeyword)}${countryFilter}`
+  } else {
+    // 构造请求 URL，后端页码从 1 开始，所以 page + 1
+    url = `${API_ENDPOINTS.NS_BS_LEAGUES}?page=${page + 1}&size=${pageSize}${countryFilter}`
+  }
   const response = await apiFetch(url, { method: "GET" })
   if (!response.ok) {
     throw new Error(`获取 NSBS 联赛列表失败，状态码：${response.status}`)
   }
 
-  return response.json()
+  const result = await response.json()
+  // 兼容搜索接口返回数组或分页对象两种结构，统一归一化为分页结构
+  if (Array.isArray(result)) {
+    return { data: result, total: result.length, page: page + 1, size: result.length }
+  }
+  return result
 }
 
 
 
-export const useNsBsLeagues = (pageIndex: number, pageSize: number) => {
+export const useNsBsLeagues = (
+  pageIndex: number,
+  pageSize: number,
+  keyword: string = "",
+  countryId: number = 0
+) => {
   // 任务分页数据状态
   const [data, setData] = useState<NsBsLeaguePage | null>(null)
   // 加载中状态
@@ -42,7 +66,7 @@ export const useNsBsLeagues = (pageIndex: number, pageSize: number) => {
     setLoading(true)
     setError(null)
     try {
-      const result = await fetchNsBsLeagues(pageIndex, pageSize)
+      const result = await fetchNsBsLeagues(pageIndex, pageSize, keyword, countryId)
       setData(result)
     } catch (err) {
       setError(err as Error)
@@ -50,7 +74,7 @@ export const useNsBsLeagues = (pageIndex: number, pageSize: number) => {
       // 无论成功失败，最终都关闭加载状态
       setLoading(false)
     }
-  }, [pageIndex, pageSize])
+  }, [pageIndex, pageSize, keyword, countryId])
 
   // 副作用：在 fetch 函数变化时自动加载数据
   useEffect(() => {
@@ -186,6 +210,3 @@ export const useDeleteNsBsLeague = ()=>{
 
   return { deleteNsBsLeague, loading, error }
 }
-
-
-

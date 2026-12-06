@@ -1,4 +1,4 @@
-
+import type { NsBsCountry } from "@/types"
 
 
 interface NsBsLeague {
@@ -13,6 +13,7 @@ interface NsBsLeague {
   icon: string
   color: string
   country_id: number
+  country?: NsBsCountry
   description: string
   curyear: string
   years: string

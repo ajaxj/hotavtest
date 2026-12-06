@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableHead,
 } from "@/components/ui/table"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button.tsx"
 import {
   ChevronDownIcon,
@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { toast } from "@/components/ui/toast.tsx"
+import { Link } from "react-router-dom"
 
 
 
@@ -60,14 +61,32 @@ const SortIcon = ({ field, sortField, sortOrder }: { field: SortField; sortField
 }
 
 
-export const LeagueTable = () => {
+interface LeagueTableProps {
+  // 可选：按国家 ID 过滤联赛列表（来自路由参数 /ns/bs/leagues/:countryId）
+  countryId?: number
+  // 可选：当前国家名称（来自路由 state），用于页面标题展示
+  countryName?: string
+}
+
+export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) => {
   const [page, setPage] = useState(0)
   const [pageSize] = useState(15)
 
   // ======== 搜索与排序状态 ========
   const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
+  const [keyword, setKeyword] = useState("") // 实际提交到服务端的搜索关键词（防抖后）
   const [sortField, setSortField] = useState<SortField>("lid") // 排序字段，默认按创建时间
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
+
+  // 搜索关键词防抖：输入停止 300ms 后再提交到服务端，避免每次按键都发请求
+  // 同时重置到第一页，保证分页从搜索结果开头展示
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setKeyword(searchTerm)
+      setPage(0)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
 
   // ======== 弹窗状态 ========
   const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建联赛弹窗开关
@@ -83,22 +102,29 @@ export const LeagueTable = () => {
   const [newNsBsLeagueCountryId, setNewNsBsLeagueCountryId] = useState(0) // 新联赛国家ID
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useNsBsLeagues(page, pageSize) //查询NS联赛列表
+  const { data, loading, error, refetch } = useNsBsLeagues(page, pageSize, keyword, countryId) //查询NS联赛列表（带服务端搜索与国家过滤）
   const { deleteNsBsLeague, loading: deleting } = useDeleteNsBsLeague() //删除NS联赛
   const { createNsBsLeague, loading: creating } = useCreateNsBsLeague() //添加NS联赛
   const { updateNsBsLeague, loading: updating } = useUpdateNsBsLeague() //更新NS联赛
 
-  // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
-  // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
-  const filteredNsLeague = (data?.data || []).filter(
-    (league) => league.zh.toLowerCase().includes(searchTerm.toLowerCase())
-    // ||                // 匹配标题
-    // league.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
-  )
+  // 国家切换时重置到第一页，避免停留在超出范围的页码；
+  // 同时把创建表单的 CountryId 默认设为当前国家，方便在该国家下新建联赛。
+  // 使用渲染期间调整状态的模式（React 官方推荐），避免 useEffect 中同步 setState 导致级联渲染
+  const [prevCountryId, setPrevCountryId] = useState(countryId)
+  if (prevCountryId !== countryId) {
+    setPrevCountryId(countryId)
+    setPage(0)
+    if (countryId > 0) {
+      setNewNsBsLeagueCountryId(countryId)
+    }
+  }
+
+  // ======== 服务端全量搜索：搜索结果由接口返回，这里不再做前端过滤 ========
+  // keyword 非空时走服务端搜索接口（返回所有匹配项），为空时走正常分页接口
 
   // ======== 前端排序 ========
   // 使用展开运算符创建副本，避免修改原数组
-  const sortedNsLeagueList = [...filteredNsLeague].sort((a, b) => {
+  const sortedNsLeagueList = [...(data?.data || [])].sort((a, b) => {
     let comparison = 0
     switch (sortField) {
       // case "zh":
@@ -198,6 +224,19 @@ export const LeagueTable = () => {
 
   return (
     <div className="space-y-4">
+      {/* 国家过滤视图：展示当前国家名称，并提供返回国家列表的入口 */}
+      {countryName && (
+        <div className="flex items-center gap-2 text-sm">
+          <Link
+            to="/ns/bs/country-list"
+            className="text-primary hover:underline"
+          >
+            ← 返回国家列表
+          </Link>
+          <span className="text-muted-foreground">当前国家：</span>
+          <span className="font-medium">{countryName}</span>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-4">
         {/* 搜索输入框 */}
         <div className="relative max-w-sm flex-1">
@@ -309,8 +348,9 @@ export const LeagueTable = () => {
                 sortOrder={sortOrder}
               />
             </TableHead>
-            <TableHead className="cursor-pointer hover:bg-muted/50"
-                       onClick={() => handleSort("lid")}
+            <TableHead
+              className="cursor-pointer hover:bg-muted/50"
+              onClick={() => handleSort("lid")}
             >
               Lid{" "}
               <SortIcon
@@ -322,9 +362,8 @@ export const LeagueTable = () => {
             <TableHead>ZH</TableHead>
             <TableHead>GB</TableHead>
             <TableHead>En</TableHead>
-            <TableHead>Color</TableHead>
-            {/*<TableHead>Ltype</TableHead>*/}
-            {/*<TableHead>CountryId</TableHead>*/}
+            <TableHead>Icon</TableHead>
+            <TableHead>Country</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -343,7 +382,7 @@ export const LeagueTable = () => {
             // 空数据状态
             <TableRow>
               <TableCell
-                colSpan={7}
+                colSpan={8}
                 className="text-center text-muted-foreground"
               >
                 暂无任务
@@ -353,11 +392,40 @@ export const LeagueTable = () => {
             sortedNsLeagueList.map((league) => (
               <TableRow key={league.id}>
                 <TableCell>{league.id}</TableCell>
-                <TableCell>{league.lid}</TableCell>
-                <TableCell>{league.zh}</TableCell>
+                <TableCell style={{ backgroundColor: league.color }}>
+                  {league.lid}
+                </TableCell>
+
+                <TableCell>
+                  <Link
+                    to={`/ns/bs/teams/${league.lid}`}
+                    state={{ leagueName: league.zh }}
+                    className="text-primary hover:underline"
+                  >
+                    {league.zh}
+                  </Link>
+
+                </TableCell>
                 <TableCell>{league.gb}</TableCell>
                 <TableCell>{league.en}</TableCell>
-                <TableCell>{league.color}</TableCell>
+                <TableCell>
+                  <img
+                    src={
+                      league.icon
+                        ? `/data/ns/nba${league.icon}`
+                        : "/data/ns/nba/files/team/noflag.gif"
+                    }
+                    alt={league.zh}
+                    className="h-8 w-8 rounded-full"
+                    onError={(e) => {
+                      const img = e.currentTarget as HTMLImageElement
+                      if (img.src !== "/data/ns/nba/files/team/noflag.gif") {
+                        img.src = "/data/ns/nba/files/team/noflag.gif"
+                      }
+                    }}
+                  />
+                </TableCell>
+                <TableCell>{league.country?.zh || "无"}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Button
@@ -387,7 +455,7 @@ export const LeagueTable = () => {
         {/* 表格底部：分页控件 */}
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={7} className="text-center">
+            <TableCell colSpan={8} className="text-center">
               <div className="flex items-center justify-center gap-2">
                 {/* 首页按钮 */}
                 <Button
@@ -438,7 +506,6 @@ export const LeagueTable = () => {
         </TableFooter>
       </Table>
 
-
       {/* ========== 编辑联赛弹窗 ========== */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
@@ -448,14 +515,17 @@ export const LeagueTable = () => {
           {/* 仅当 editingLeague 存在时渲染表单 */}
           {editingLeague && (
             <div className="space-y-4">
-
-
               <div>
                 <label className="text-xs font-medium">Lid</label>
                 <Input
                   placeholder="输入联赛ID"
                   value={editingLeague.lid}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, lid: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setEditingLeague({
+                      ...editingLeague,
+                      lid: Number(e.target.value),
+                    })
+                  }
                   className="w-full"
                 />
               </div>
@@ -464,7 +534,9 @@ export const LeagueTable = () => {
                 <Input
                   placeholder="输入联赛名称"
                   value={editingLeague.zh}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, zh: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({ ...editingLeague, zh: e.target.value })
+                  }
                   className="w-full"
                 />
               </div>
@@ -473,7 +545,9 @@ export const LeagueTable = () => {
                 <Input
                   placeholder="输入联赛Gb"
                   value={editingLeague.gb}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, gb: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({ ...editingLeague, gb: e.target.value })
+                  }
                   className="w-full"
                 />
               </div>
@@ -482,7 +556,9 @@ export const LeagueTable = () => {
                 <Input
                   placeholder="输入联赛En"
                   value={editingLeague.en}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, en: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({ ...editingLeague, en: e.target.value })
+                  }
                   className="w-full"
                 />
               </div>
@@ -491,7 +567,12 @@ export const LeagueTable = () => {
                 <Input
                   placeholder="输入联赛颜色"
                   value={editingLeague.color}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, color: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({
+                      ...editingLeague,
+                      color: e.target.value,
+                    })
+                  }
                   className="w-full"
                 />
               </div>
@@ -502,13 +583,15 @@ export const LeagueTable = () => {
                   placeholder="输入联赛国家ID"
                   value={editingLeague.country_id}
                   onChange={(e) =>
-                    setEditingLeague({ ...editingLeague, country_id: Number(e.target.value) })
+                    setEditingLeague({
+                      ...editingLeague,
+                      country_id: Number(e.target.value),
+                    })
                   }
                   className="w-full"
                 />
               </div>
             </div>
-
           )}
           <DialogFooter>
             {/* 更新按钮 */}
@@ -518,7 +601,6 @@ export const LeagueTable = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
     </div>
   )
 }

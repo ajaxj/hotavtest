@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableHead,
 } from "@/components/ui/table"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button.tsx"
 import {
   ChevronDownIcon,
@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { toast } from "@/components/ui/toast.tsx"
+import { Link } from "react-router-dom"
 
 /** 可排序的字段类型 */
 type SortField = "id" | "tid"
@@ -65,14 +66,32 @@ const SortIcon = ({
   )
 }
 
-export const TeamTable = () => {
+interface TeamTableProps {
+  // 可选：按联赛 lid 过滤球队列表（来自路由参数 /ns/bs/teams/:leagueId）
+  leagueId?: number
+  // 可选：当前联赛名称（来自路由 state），用于页面标题展示
+  leagueName?: string
+}
+
+export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
   const [page, setPage] = useState(0)
   const [pageSize] = useState(15)
 
   // ======== 搜索与排序状态 ========
   const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
+  const [keyword, setKeyword] = useState("") // 实际提交到服务端的搜索关键词（防抖后）
   const [sortField, setSortField] = useState<SortField>("tid") // 排序字段，默认按创建时间
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
+
+  // 搜索关键词防抖：输入停止 300ms 后再提交到服务端，避免每次按键都发请求
+  // 同时重置到第一页，保证分页从搜索结果开头展示
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setKeyword(searchTerm)
+      setPage(0)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
 
   // ======== 弹窗状态 ========
   const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建联赛弹窗开关
@@ -88,22 +107,25 @@ export const TeamTable = () => {
   const [newNsBsTeamRank, setNewNsBsTeamRank] = useState("") // 新球队Rank
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useNsBsTeamsPage(page, pageSize) //查询NS球队列表
+  const { data, loading, error, refetch } = useNsBsTeamsPage(page, pageSize, keyword, leagueId) //查询NS球队列表（带服务端搜索与联赛过滤）
   const { deleteNsBsTeam, loading: deleting } = useDeleteNsBsTeam() //删除NS球队
   const { createNsBsTeam, loading: creating } = useCreateNsBsTeam() //添加NS球队
   const { updateNsBsTeam, loading: updating } = useUpdateNsBsTeam() //更新NS球队
 
-  // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
-  // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
-  const filteredNsBsTeam = (data?.data || []).filter(
-    (team) => team.zh.toLowerCase().includes(searchTerm.toLowerCase())
-    // ||                // 匹配标题
-    // league.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
-  )
+  // 联赛切换时重置到第一页，避免停留在超出范围的页码。
+  // 使用渲染期间调整状态的模式（React 官方推荐），避免 useEffect 中同步 setState 导致级联渲染
+  const [prevLeagueId, setPrevLeagueId] = useState(leagueId)
+  if (prevLeagueId !== leagueId) {
+    setPrevLeagueId(leagueId)
+    setPage(0)
+  }
+
+  // ======== 服务端全量搜索：搜索结果由接口返回，这里不再做前端过滤 ========
+  // keyword 非空时走服务端搜索接口（返回所有匹配项），为空时走正常分页接口
 
   // ======== 前端排序 ========
   // 使用展开运算符创建副本，避免修改原数组
-  const sortedNsBsTeamList = [...filteredNsBsTeam].sort((a, b) => {
+  const sortedNsBsTeamList = [...(data?.data || [])].sort((a, b) => {
     let comparison = 0
     switch (sortField) {
       // case "zh":
@@ -202,6 +224,19 @@ export const TeamTable = () => {
 
   return (
     <div className="space-y-4">
+      {/* 联赛过滤视图：展示当前联赛名称，并提供返回联赛列表的入口 */}
+      {leagueName && (
+        <div className="flex items-center gap-2 text-sm">
+          <Link
+            to="/ns/bs/league-list"
+            className="text-primary hover:underline"
+          >
+            ← 返回联赛列表
+          </Link>
+          <span className="text-muted-foreground">当前联赛：</span>
+          <span className="font-medium">{leagueName}</span>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-4">
         {/* 搜索输入框 */}
         <div className="relative max-w-sm flex-1">
@@ -350,7 +385,25 @@ export const TeamTable = () => {
                 <TableCell>{team.zh}</TableCell>
                 <TableCell>{team.gb}</TableCell>
                 <TableCell>{team.en}</TableCell>
-                <TableCell>{team.icon}</TableCell>
+                <TableCell>
+                  <TableCell>
+                    <img
+                      src={
+                        team.icon
+                          ? `/data/ns/nba${team.icon}`
+                          : "/data/ns/nba/files/team/noflag.gif"
+                      }
+                      alt={team.zh}
+                      className="w-8 h-8 rounded-full"
+                      onError={(e) => {
+                        const img = e.currentTarget as HTMLImageElement
+                        if (img.src !== "/data/ns/nba/files/team/noflag.gif") {
+                          img.src = "/data/ns/nba/files/team/noflag.gif"
+                        }
+                      }}
+                    />
+                  </TableCell>
+                </TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Button

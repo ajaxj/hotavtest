@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableHead,
 } from "@/components/ui/table"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button.tsx"
 import {
   ChevronDownIcon,
@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/dialog.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { toast } from "@/components/ui/toast.tsx"
-
+import { Link } from "react-router-dom"
 
 
 /** 可排序的字段类型 */
@@ -66,8 +66,19 @@ export const CountryTable = () => {
 
   // ======== 搜索与排序状态 ========
   const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
+  const [keyword, setKeyword] = useState("") // 实际提交到服务端的搜索关键词（防抖后）
   const [sortField, setSortField] = useState<SortField>("cid") // 排序字段，默认按创建时间
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
+
+  // 搜索关键词防抖：输入停止 300ms 后再提交到服务端，避免每次按键都发请求
+  // 同时重置到第一页，保证分页从搜索结果开头展示
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setKeyword(searchTerm)
+      setPage(0)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
 
   // ======== 弹窗状态 ========
   const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建联赛弹窗开关
@@ -83,22 +94,17 @@ export const CountryTable = () => {
   const [newNsCountryTag, setNewNsCountryTag] = useState(0) // 新国家标签
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useNsBsCountriesPage(page, pageSize) //查询国家列表
+  const { data, loading, error, refetch } = useNsBsCountriesPage(page, pageSize, keyword) //查询国家列表（带服务端搜索）
   const { deleteNsBsCountry, loading: deleting } = useDeleteNsBsCountry() //删除国家
   const { createNsBsCountry, loading: creating } = useCreateNsBsCountry() //添加国家
   const { updateNsBsCountry, loading: updating } = useUpdateNsBsCountry() //更新国家
 
-  // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
-  // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
-  const filteredNsCountry = (data?.data || []).filter(
-    (country) => country.zh.toLowerCase().includes(searchTerm.toLowerCase())
-    // ||                // 匹配标题
-    // country.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
-  )
+  // ======== 服务端全量搜索：搜索结果由接口返回，这里不再做前端过滤 ========
+  // keyword 非空时走服务端搜索接口（返回所有匹配项），为空时走正常分页接口
 
   // ======== 前端排序 ========
   // 使用展开运算符创建副本，避免修改原数组
-  const sortedNsCountryList = [...filteredNsCountry].sort((a, b) => {
+  const sortedNsCountryList = [...(data?.data || [])].sort((a, b) => {
     let comparison = 0
     switch (sortField) {
       // case "zh":
@@ -352,14 +358,22 @@ export const CountryTable = () => {
               <TableRow key={country.id}>
                 <TableCell>{country.id}</TableCell>
                 <TableCell>{country.cid}</TableCell>
-                <TableCell>{country.zh}</TableCell>
+                <TableCell>
+                  <Link
+                    to={`/ns/bs/leagues/${country.cid}`}
+                    state={{ countryName: country.zh }}
+                    className="text-primary hover:underline"
+                  >
+                    {country.zh}
+                  </Link>
+                </TableCell>
                 <TableCell>{country.gb}</TableCell>
                 <TableCell>{country.en}</TableCell>
                 <TableCell>
                   <img
                     src={`/data/ns/nba${country.icon}`}
                     alt={country.zh}
-                    className="w-8 h-8 rounded-full"
+                    className="h-8 w-8 rounded-full"
                   />
                 </TableCell>
                 <TableCell>{country.tag}</TableCell>
