@@ -252,7 +252,7 @@ export const CategoryTable = () => {
             <TableHead>Name</TableHead>
 
 
-            {/*<TableHead>Tags</TableHead>*/}
+            <TableHead>子分类</TableHead>
             {/*<TableHead*/}
             {/*  className="cursor-pointer hover:bg-muted/50"*/}
             {/*  onClick={() => handleSort("src")}*/}
@@ -273,7 +273,7 @@ export const CategoryTable = () => {
           {loading ? (
             <TableRow>
               <TableCell
-                colSpan={3}
+                colSpan={4}
                 className="text-center text-muted-foreground"
               >
                 加载中...
@@ -283,7 +283,7 @@ export const CategoryTable = () => {
             // 空数据状态
             <TableRow>
               <TableCell
-                colSpan={3}
+                colSpan={4}
                 className="text-center text-muted-foreground"
               >
                 暂无分类
@@ -303,6 +303,10 @@ export const CategoryTable = () => {
                       {category.name}
                     </Link>
                   </div>
+                </TableCell>
+                <TableCell>
+                  {category.tags?.map((tag) => tag.name).join(", ") || "无"}
+
                 </TableCell>
 
 
@@ -335,7 +339,7 @@ export const CategoryTable = () => {
         {/* 表格底部：分页控件 */}
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={2} className="text-center">
+            <TableCell colSpan={4} className="text-center">
               <div className="flex items-center justify-center gap-2">
                 {/* 首页按钮 */}
                 <Button

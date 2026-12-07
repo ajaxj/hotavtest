@@ -193,18 +193,18 @@ export const TagTable = () => {
             className="pl-8" // 左侧内边距留出图标位置
           />
         </div>
-        <h1 className="text-2xl font-bold">Src1的电影列表</h1>
+        <h1 className="text-2xl font-bold">子分类tag列表</h1>
         {/* 创建TempMovie弹窗 */}
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger>
             <Button>
               <PlusIcon className="size-3.5" />
-              添加电影
+              添加标签
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>添加电影</DialogTitle>
+              <DialogTitle>添加标签</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>

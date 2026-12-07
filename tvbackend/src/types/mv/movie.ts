@@ -24,7 +24,7 @@ export interface Movie {
   updated: string
   category_id: number
   category: Category
-  tags: Tag[]
+  tags?: Tag[]
   res?: Res[]
 }
 

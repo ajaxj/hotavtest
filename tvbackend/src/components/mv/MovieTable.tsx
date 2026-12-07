@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button.tsx"
 import {
   ChevronDownIcon,
   ChevronUpIcon,
+  EditIcon,
   PencilIcon,
   PlusIcon,
   SearchIcon,
@@ -330,6 +331,24 @@ export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
 
                 <TableCell>
                   <div className="flex gap-1">
+
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      nativeButton={false}
+                      render={
+                        <a
+                          href={`https://mjtt.org${movie.fetch_url}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        />
+                      }
+                      className="text-primary hover:underline"
+                    >
+                      <EditIcon className="size-3" />
+                    </Button>
+
+
                     <Button
                       size="icon-xs"
                       variant="ghost"
