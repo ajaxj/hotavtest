@@ -19,6 +19,7 @@ import TempMovieDetail from "@/pages/temp/TempMovieDetail.tsx"
 import CategoryList from "@/pages/mv/CategoryList.tsx"
 import MovieList from "@/pages/mv/MovieList.tsx"
 import MovieListByCategory from "@/pages/mv/MovieListByCategory.tsx"
+import MovieListByTag from "@/pages/mv/MovieListByTag.tsx"
 import MovieDetail from "@/pages/mv/MovieDetail.tsx"
 import TagList from "@/pages/mv/TagList.tsx"
 
@@ -101,6 +102,14 @@ export const router = createBrowserRouter([
         element: (
           // <ProtectedRoute>
             <MovieListByCategory />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/tag-movies/:tagId",
+        element: (
+          // <ProtectedRoute>
+            <MovieListByTag />
           // </ProtectedRoute>
         ),
       },

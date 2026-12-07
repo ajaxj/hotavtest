@@ -216,16 +216,12 @@ export const TagTable = () => {
                   className="w-full"
                 />
               </div>
-
-
             </div>
             <DialogFooter>
               {/* 提交按钮：创建中或标题为空时禁用 */}
               <Button
                 onClick={handleCreateTag}
-                disabled={
-                  creating || !newTagName.trim()
-                }
+                disabled={creating || !newTagName.trim()}
               >
                 {creating ? "创建中..." : "创建标签"}
               </Button>
@@ -295,10 +291,16 @@ export const TagTable = () => {
                 <TableCell>{tag.id}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    <Link to={`/tags/${tag.id}`}>{tag.name}</Link>
+
+                    <Link
+                      to={`/tag-movies/${tag.id}`}
+                      state={{ tagName: tag.name }}
+                      className="text-primary hover:underline"
+                    >
+                      {tag.name}
+                    </Link>
                   </div>
                 </TableCell>
-
 
                 <TableCell>
                   <div className="flex gap-1">
@@ -403,8 +405,6 @@ export const TagTable = () => {
                   className="w-full"
                 />
               </div>
-
-
             </div>
           )}
           <DialogFooter>

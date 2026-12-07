@@ -1,14 +1,14 @@
-补res[]的表格，并且通过level进行分组显示
+use-movie.ts里面fetchMovies添加一个tag_id的参数，要求通过CategoryTable的tags列表里面链接到能过tagid查找下面的所有movie的列表
 
-## CategoryTable主分类和下拉.tsx
+搜索标签的名称使用api `${API_BASE_URL}/v1/tags`,?keyword=动作
 
 import {
   useCategories,
+  type CreateCategoryPayload,
   useDeleteCategory,
   useCreateCategory,
   useUpdateCategory,
-  type CreateCategoryPayload,
-} from "@/hooks/use-category"
+} from "@/hooks/mv/use-category"
 import type { Category } from "@/types"
 // UI 组件：表格相关
 import {
@@ -40,9 +40,10 @@ import {
 } from "@/components/ui/dialog.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { toast } from "@/components/ui/toast.tsx"
+import { Link } from "react-router-dom"
 
 /** 可排序的字段类型 */
-type SortField = "id" | "status"
+type SortField = "id" | "src"
 /** 排序方向：asc-升序，desc-降序 */
 type SortOrder = "asc" | "desc"
 
@@ -51,10 +52,10 @@ type SortOrder = "asc" | "desc"
  * 当字段是当前排序字段时，显示升序/降序箭头
  */
 const SortIcon = ({
-  field,
-  sortField,
-  sortOrder,
-}: {
+                    field,
+                    sortField,
+                    sortOrder,
+                  }: {
   field: SortField
   sortField: SortField
   sortOrder: SortOrder
@@ -75,19 +76,16 @@ export const CategoryTable = () => {
 
   // ======== 搜索与排序状态 ========
   const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
-  const [sortField, setSortField] = useState<SortField>("status") // 排序字段，默认按状态
+  const [sortField, setSortField] = useState<SortField>("id") // 排序字段，默认按ID
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
 
   // ======== 弹窗状态 ========
   const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建联赛弹窗开关
   const [editDialogOpen, setEditDialogOpen] = useState(false) // 编辑分类弹窗开关
-  const [editingCategory, setEditingCategory] = useState<Category | null>(
-    null
-  ) // 当前编辑的分类对象
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null) // 当前编辑的分类对象
 
   // ======== 创建分类表单状态 ========
   const [newCategoryName, setNewCategoryName] = useState("") // 新分类名字
-  const [newCategoryParent, setNewCategoryParent] = useState(0) // 新分类父分类ID
 
   // ======== 调用自定义 Hooks ========
   const { data, loading, error, refetch } = useCategories(page, pageSize, 1) //查询分类列表
@@ -95,9 +93,9 @@ export const CategoryTable = () => {
   const { createCategory, loading: creating } = useCreateCategory() //添加分类
   const { updateCategory, loading: updating } = useUpdateCategory() //更新分类
 
-  // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
+                                                                                                                                                                                                                  // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
   // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
-  const filteredCategory = (data?.data || []).filter(
+  const filteredCategoryList = (data?.data || []).filter(
     (category) => category.name.toLowerCase().includes(searchTerm.toLowerCase())
     // ||                // 匹配标题
     // league.en?.toLowerCase().includes(searchTerm.toLowerCase())            // 匹配描述
@@ -105,13 +103,15 @@ export const CategoryTable = () => {
 
   // ======== 前端排序 ========
   // 使用展开运算符创建副本，避免修改原数组
-  const sortedCategoryList = [...filteredCategory].sort((a, b) => {
+  const sortedCategoryList = [...filteredCategoryList].sort((a, b) => {
     let comparison = 0
     switch (sortField) {
+      // case "zh":
+      //   comparison = a.zh.localeCompare(b.zh)                                  // 联赛名称按字符串排序
+      //   break
       case "id":
         comparison = a.id - b.id // ID按数字排序
         break
-
     }
     // 根据排序方向取正或负值
     return sortOrder === "asc" ? comparison : -comparison
@@ -132,19 +132,17 @@ export const CategoryTable = () => {
     }
   }
 
-  //添加TempCategory
+  //添加分类
   const handleCreateCategory = async () => {
     if (!newCategoryName.trim()) return
 
     const payload: CreateCategoryPayload = {
       name: newCategoryName,
-      parent: newCategoryParent,
     }
     await createCategory(payload, () => {
       refetch()
       setCreateDialogOpen(false)
       setNewCategoryName("")
-      setNewCategoryParent(0)
       toast.add({
         type: "success",
         description: "添加分类成功",
@@ -152,17 +150,14 @@ export const CategoryTable = () => {
     })
   }
 
-  //更新Category
+  //更新分类
   const handleEditCategory = async () => {
     if (!editingCategory) return
-    await updateCategory(
-      { id: editingCategory.id, updates: editingCategory },
-      () => {
-        refetch()
-        setEditDialogOpen(false)
-        setEditingCategory(null)
-      }
-    )
+    await updateCategory({ id: editingCategory.id, updates: editingCategory }, () => {
+      refetch()
+      setEditDialogOpen(false)
+      setEditingCategory(null)
+    })
   }
 
   /**
@@ -174,7 +169,7 @@ export const CategoryTable = () => {
     setEditDialogOpen(true)
   }
 
-  //删除Category
+  //删除分类
   const handleDeleteCategory = async (id: number) => {
     await deleteCategory(id, () => {
       refetch()
@@ -196,14 +191,14 @@ export const CategoryTable = () => {
         <div className="relative max-w-sm flex-1">
           <SearchIcon className="absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
           <Input
-            placeholder="搜索联赛..."
+            placeholder="搜索子..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8" // 左侧内边距留出图标位置
           />
         </div>
-        <h1 className="text-2xl font-bold">Src1的分类列表</h1>
-        {/* 创建TempCategory弹窗 */}
+        <h1 className="text-2xl font-bold">Src1的子列表</h1>
+        {/* 创建Sub弹窗 */}
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger>
             <Button>
@@ -226,23 +221,15 @@ export const CategoryTable = () => {
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-medium">Status</label>
-                <Input
-                  placeholder="输入分类Parent"
-                  value={newCategoryParent}
-                  onChange={(e) =>
-                    setNewCategoryParent(Number(e.target.value))
-                  }
-                  className="w-full"
-                />
-              </div>
+
             </div>
             <DialogFooter>
               {/* 提交按钮：创建中或标题为空时禁用 */}
               <Button
                 onClick={handleCreateCategory}
-                disabled={creating || !newCategoryName.trim()}
+                disabled={
+                  creating || !newCategoryName.trim()
+                }
               >
                 {creating ? "创建中..." : "创建分类"}
               </Button>
@@ -267,19 +254,21 @@ export const CategoryTable = () => {
               />
             </TableHead>
             <TableHead>Name</TableHead>
-            <TableHead>FetchUrl</TableHead>
-            <TableHead>Src</TableHead>
-            <TableHead
-              className="cursor-pointer hover:bg-muted/50"
-              onClick={() => handleSort("status")}
-            >
-              Status{" "}
-              <SortIcon
-                field="status"
-                sortField={sortField}
-                sortOrder={sortOrder}
-              />
-            </TableHead>
+
+
+            <TableHead>子分类</TableHead>
+            {/*<TableHead*/}
+            {/*  className="cursor-pointer hover:bg-muted/50"*/}
+            {/*  onClick={() => handleSort("src")}*/}
+            {/*>*/}
+            {/*  Src{" "}*/}
+            {/*  <SortIcon*/}
+            {/*    field="src"*/}
+            {/*    sortField={sortField}*/}
+            {/*    sortOrder={sortOrder}*/}
+            {/*  />*/}
+            {/*</TableHead>*/}
+            {/*<TableHead>Status</TableHead>*/}
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -288,7 +277,7 @@ export const CategoryTable = () => {
           {loading ? (
             <TableRow>
               <TableCell
-                colSpan={6}
+                colSpan={4}
                 className="text-center text-muted-foreground"
               >
                 加载中...
@@ -308,9 +297,22 @@ export const CategoryTable = () => {
             sortedCategoryList.map((category) => (
               <TableRow key={category.id}>
                 <TableCell>{category.id}</TableCell>
-                <TableCell>{category.name}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-1">
+                    <Link
+                      to={`/movies/${category.id}`}
+                      state={{ categoryName: category.name }}
+                      className="text-primary hover:underline"
+                    >
+                      {category.name}
+                    </Link>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  {category.tags?.map((tag) => tag.name).join(", ") || "无"}
 
-                <TableCell>{category.parent}</TableCell>
+                </TableCell>
+
 
                 <TableCell>
                   <div className="flex gap-1">
@@ -396,7 +398,7 @@ export const CategoryTable = () => {
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>编辑分类</DialogTitle>
+            <DialogTitle>编辑电影</DialogTitle>
           </DialogHeader>
           {/* 仅当 editingCategory 存在时渲染表单 */}
           {editingCategory && (
@@ -416,20 +418,7 @@ export const CategoryTable = () => {
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-medium">Status</label>
-                <Input
-                  placeholder="输入父分类ID"
-                  value={editingCategory.parent}
-                  onChange={(e) =>
-                    setEditingCategory({
-                      ...editingCategory,
-                      parent: Number(e.target.value),
-                    })
-                  }
-                  className="w-full"
-                />
-              </div>
+
             </div>
           )}
           <DialogFooter>

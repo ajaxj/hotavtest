@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableHead,
 } from "@/components/ui/table"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button.tsx"
 import {
   ChevronDownIcon,
@@ -70,9 +70,11 @@ const SortIcon = ({
 interface MovieTableProps {
   categoryId?: number
   categoryName?: string
+  tagId?: number
+  tagName?: string
 }
 
-export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
+export const MovieTable = ({ categoryId, categoryName, tagId, tagName }: MovieTableProps) => {
   const [page, setPage] = useState(0)
   const [pageSize] = useState(15)
 
@@ -80,6 +82,11 @@ export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
   const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
   const [sortField, setSortField] = useState<SortField>("src") // 排序字段，默认按来源
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
+
+  // 搜索关键词变化时回到第一页，避免停留在无数据的高页码
+  useEffect(() => {
+    setPage(0)
+  }, [searchTerm])
 
   // ======== 弹窗状态 ========
   const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建联赛弹窗开关
@@ -92,7 +99,7 @@ export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
 
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useMovies(page, pageSize, 1, categoryId ?? 0) //查询电影列表（按分类过滤，0 表示不过滤）
+  const { data, loading, error, refetch } = useMovies(page, pageSize, 1, categoryId ?? 0, tagId ?? 0, searchTerm) //查询电影列表（按分类/标签/关键词过滤，0 表示不过滤）
   const { deleteMovie, loading: deleting } = useDeleteMovie() //删除电影
   const { createMovie, loading: creating } = useCreateMovie() //添加电影
   const { updateMovie, loading: updating } = useUpdateMovie() //更新电影
@@ -209,7 +216,11 @@ export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
           />
         </div>
         <h1 className="text-2xl font-bold">
-          {categoryName ? `${categoryName} 的电影列表` : "电影列表"}
+          {tagName
+            ? `标签「${tagName}」的电影列表`
+            : categoryName
+              ? `${categoryName} 的电影列表`
+              : "电影列表"}
         </h1>
         {/* 创建TempMovie弹窗 */}
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
@@ -320,18 +331,38 @@ export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  {movie.category?.name ?? "-"}
+                  <div className="flex items-center gap-1">
+                    <Link
+                      to={`/movies/${movie.category.id}`}
+                      state={{ categoryName: movie.category?.name ?? "-" }}
+                      className="text-primary hover:underline"
+                    >
+                      {movie.category?.name ?? "-"}
+                    </Link>
+                  </div>
                 </TableCell>
                 <TableCell>
-                  {(movie.tags ?? [])
-                    .map((tag) => tag.name)
-                    .join(", ") || "-"}
+                  {/*{(movie.tags ?? []).map((tag) => tag.name).join(", ") || "-"}*/}
+
+                  {movie.tags && movie.tags.length > 0
+                    ? movie.tags.map((tag, index) => (
+                        <span key={tag.id}>
+                          {index > 0 ? ", " : ""}
+                          <Link
+                            to={`/tag-movies/${tag.id}`}
+                            state={{ tagName: tag.name }}
+                            className="text-primary hover:underline"
+                          >
+                            {tag.name}
+                          </Link>
+                        </span>
+                      ))
+                    : "无"}
                 </TableCell>
                 {/*<TableCell>{movie.fetch_url}</TableCell>*/}
 
                 <TableCell>
                   <div className="flex gap-1">
-
                     <Button
                       size="icon-xs"
                       variant="ghost"
@@ -347,7 +378,6 @@ export const MovieTable = ({ categoryId, categoryName }: MovieTableProps) => {
                     >
                       <EditIcon className="size-3" />
                     </Button>
-
 
                     <Button
                       size="icon-xs"

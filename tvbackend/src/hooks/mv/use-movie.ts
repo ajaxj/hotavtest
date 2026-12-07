@@ -16,16 +16,33 @@ const fetchMovies = async (
   pageSize: number = 10,
   src: number = 0,
   category_id: number = 0,
-
+  tag_id: number = 0,
+  keyword: string = ""
 ): Promise<MoviePage> => {
-  // 构造请求 URL，后端页码从 1 开始，所以 page + 1
-  const url = `${API_ENDPOINTS.MOVIES}?page=${page + 1}&size=${pageSize}&src=${src}&cid=${category_id}`
+  const trimmedKeyword = keyword.trim()
+  // 过滤参数：传入大于 0 时拼接，否则不过滤
+  const srcFilter = src > 0 ? `&src=${src}` : ""
+  const categoryFilter = category_id > 0 ? `&cid=${category_id}` : ""
+  const tagFilter = tag_id > 0 ? `&tid=${tag_id}` : ""
+  let url: string
+  if (trimmedKeyword) {
+    // 服务端全量搜索：返回所有匹配的影片
+    url = `${API_ENDPOINTS.MOVIES}?keyword=${encodeURIComponent(trimmedKeyword)}${srcFilter}${categoryFilter}${tagFilter}`
+  } else {
+    // 构造请求 URL，后端页码从 1 开始，所以 page + 1
+    url = `${API_ENDPOINTS.MOVIES}?page=${page + 1}&size=${pageSize}${srcFilter}${categoryFilter}${tagFilter}`
+  }
   const response = await apiFetch(url, { method: "GET" })
   if (!response.ok) {
     throw new Error(`获取 Movie 影片列表失败，状态码：${response.status}`)
   }
 
-  return response.json()
+  const result = await response.json()
+  // 兼容搜索接口返回数组或分页对象两种结构，统一归一化为分页结构
+  if (Array.isArray(result)) {
+    return { data: result, total: result.length, page: page + 1, size: result.length }
+  }
+  return result
 }
 
 export const useMovies = (
@@ -33,6 +50,8 @@ export const useMovies = (
   pageSize: number,
   src: number,
   category_id: number = 0,
+  tag_id: number = 0,
+  keyword: string = "",
 ) => {
   // 任务分页数据状态
   const [data, setData] = useState<MoviePage | null>(null)
@@ -46,7 +65,7 @@ export const useMovies = (
     setLoading(true)
     setError(null)
     try {
-      const result = await fetchMovies(pageIndex, pageSize, src, category_id)
+      const result = await fetchMovies(pageIndex, pageSize, src, category_id, tag_id, keyword)
       setData(result)
     } catch (err) {
       setError(err as Error)
@@ -54,7 +73,7 @@ export const useMovies = (
       // 无论成功失败，最终都关闭加载状态
       setLoading(false)
     }
-  }, [pageIndex, pageSize, src, category_id])
+  }, [pageIndex, pageSize, src, category_id, tag_id, keyword])
 
   // 副作用：在 fetch 函数变化时自动加载数据
   useEffect(() => {
@@ -157,13 +176,13 @@ export const useUpdateMovie = () => {
 const fetchMovieDetail = async (id: number): Promise<Movie> => {
   // 详情接口 /movies/:id 只返回扁平字段，不包含 category / tags / res 等关联数据；
   // 列表接口支持按 id 过滤且会预加载关联数据，因此用它获取完整（含播放资源 res）的影片信息
-  const url = `${API_ENDPOINTS.MOVIES}?id=${id}&page=1&size=1`
+  const url = `${API_ENDPOINTS.MOVIES}/${id}`
   const response = await apiFetch(url, { method: "GET" })
   if (!response.ok) {
     throw new Error(`获取 Movie 影片详情失败，状态码：${response.status}`)
   }
-  const page: MoviePage = await response.json()
-  return page?.data?.[0] as Movie
+  const movie: Movie = await response.json()
+  return movie
 }
 
 export const useMovieDetail = (id?: number) => {

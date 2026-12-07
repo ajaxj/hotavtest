@@ -305,8 +305,23 @@ export const CategoryTable = () => {
                   </div>
                 </TableCell>
                 <TableCell>
-                  {category.tags?.map((tag) => tag.name).join(", ") || "无"}
-
+                  &nbsp;
+                  {category.tags && category.tags.length > 0 ? (
+                    category.tags.map((tag, index) => (
+                      <span key={tag.id}>
+                        {index > 0 ? ", " : ""}
+                        <Link
+                          to={`/tag-movies/${tag.id}`}
+                          state={{ tagName: tag.name }}
+                          className="text-primary hover:underline"
+                        >
+                          {tag.name}
+                        </Link>
+                      </span>
+                    ))
+                  ) : (
+                    "无"
+                  )}
                 </TableCell>
 
 
