@@ -1,4 +1,4 @@
-
+import type { NsFbCountry } from "@/types"
 
 
 interface NsFbLeague {
@@ -11,7 +11,7 @@ interface NsFbLeague {
   zhl: string
   gbl: string
   enl: string
-  image: string
+  icon: string
   color: string
   content: string
   cup: number
@@ -19,6 +19,7 @@ interface NsFbLeague {
   curyear: string
   years: string
   country_id: number
+  country?: NsFbCountry
 }
 
 interface NsFbLeaguePage {

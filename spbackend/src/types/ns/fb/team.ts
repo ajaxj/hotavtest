@@ -6,7 +6,7 @@ interface NsFbTeam {
   gb: string
   en: string
   icon: string
-
+  pos: string
 }
 
 interface NsFbTeamPage {
