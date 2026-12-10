@@ -7,13 +7,16 @@ import Layout from "@/layouts/default.tsx"
 // import { ProtectedRoute } from "@/components/ProtectedRoute"
 import TaskList from "@/pages/sys/TaskList.tsx"
 import LogInfoList from "@/pages/sys/LogInfoList.tsx"
-import TitanLeagueList from "@/pages/titan/fb/LeagueList.tsx"
-import NsLeagueList from "@/pages/ns/fb/LeagueList.tsx"
-import TeamList from "@/pages/titan/fb/TeamList.tsx"
-import MatchList from "@/pages/titan/fb/MatchList.tsx"
-import CountryList from "@/pages/ns/fb/CountryList.tsx"
+
+
+import FbCountryList from "@/pages/ns/fb/CountryList.tsx"
+import FbLeagueList from "@/pages/ns/fb/LeagueList.tsx"
+import FbTeamList from "@/pages/ns/fb/TeamList.tsx"
 import FbLeagueByCountryList from "@/pages/ns/fb/LeagueByCountryList.tsx"
 import FbTeamByLeagueList from "@/pages/ns/fb/TeamByLeagueList.tsx"
+import FbMatchList from "@/pages/ns/fb/MatchList.tsx"
+
+
 import BsCountryList from "@/pages/ns/bs/CountryList.tsx"
 import BsLeagueList from "@/pages/ns/bs/LeagueList.tsx"
 import BsLeagueByCountryList from "@/pages/ns/bs/LeagueByCountryList.tsx"
@@ -88,35 +91,13 @@ export const router = createBrowserRouter([
           // </ProtectedRoute>
         ),
       },
-      {
-        path: "/titan/fb/league-list",
-        element: (
-          // <ProtectedRoute>
-          <TitanLeagueList />
-          // </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/titan/fb/team-list",
-        element: (
-          // <ProtectedRoute>
-          <TeamList />
-          // </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/titan/fb/match-list",
-        element: (
-          // <ProtectedRoute>
-          <MatchList />
-          // </ProtectedRoute>
-        ),
-      },
+
+
       {
         path: "/ns/fb/country-list",
         element: (
           // <ProtectedRoute>
-          <CountryList />
+          <FbCountryList />
           // </ProtectedRoute>
         ),
       },
@@ -124,7 +105,7 @@ export const router = createBrowserRouter([
         path: "/ns/fb/league-list",
         element: (
           // <ProtectedRoute>
-          <NsLeagueList />
+          <FbLeagueList />
           // </ProtectedRoute>
         ),
       },
@@ -132,7 +113,7 @@ export const router = createBrowserRouter([
         path: "/ns/fb/team-list",
         element: (
           // <ProtectedRoute>
-          <TeamList />
+          <FbTeamList />
           // </ProtectedRoute>
         ),
       },
@@ -140,7 +121,7 @@ export const router = createBrowserRouter([
         path: "/ns/fb/match-list",
         element: (
           // <ProtectedRoute>
-          <MatchList />
+          <FbMatchList />
           // </ProtectedRoute>
         ),
       },

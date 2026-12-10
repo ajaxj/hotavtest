@@ -327,7 +327,7 @@ export const CountryTable = () => {
             <TableHead>Zh</TableHead>
             <TableHead>Gb</TableHead>
             <TableHead>En</TableHead>
-            <TableHead>Image</TableHead>
+            <TableHead>Icon</TableHead>
             <TableHead>Tag</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>

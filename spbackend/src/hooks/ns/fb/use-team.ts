@@ -4,18 +4,18 @@ import { useCallback, useEffect, useState } from "react"
 import { toast } from "@/components/ui/toast.tsx"
 
 /**
- * 创建Ns 球队请求体
+ * 创建NSFB 球队请求体
  */
-export interface CreateNsTeamPayload {
+export interface CreateNsFbTeamPayload {
   tid: number
   zh: string
   gb: string
   en: string
   icon: string
-  tag: number
+  rank: string
 }
 
-const fetchNsTeamsPage = async (
+const fetchNsFbTeamsPage = async (
   page: number = 0,
   pageSize: number = 10,
   keyword: string = "",
@@ -40,12 +40,18 @@ const fetchNsTeamsPage = async (
   const result = await response.json()
   // 兼容搜索接口返回数组或分页对象两种结构，统一归一化为分页结构
   if (Array.isArray(result)) {
-    return { data: result, total: result.length, page: page + 1, size: result.length }
+    return {
+      data: result,
+      total: result.length,
+      page: page + 1,
+      size: result.length,
+    }
   }
+
   return result
 }
 
-export const useNsTeamsPage = (
+export const useNsFbTeamsPage = (
   pageIndex: number,
   pageSize: number,
   keyword: string = "",
@@ -63,7 +69,12 @@ export const useNsTeamsPage = (
     setLoading(true)
     setError(null)
     try {
-      const result = await fetchNsTeamsPage(pageIndex, pageSize, keyword, leagueId)
+      const result = await fetchNsFbTeamsPage(
+        pageIndex,
+        pageSize,
+        keyword,
+        leagueId
+      )
       setData(result)
     } catch (err) {
       setError(err as Error)
@@ -84,17 +95,17 @@ export const useNsTeamsPage = (
   return { data, loading, error, refetch: fetch }
 }
 
-export const useCreateNsTeam = () => {
+export const useCreateNsFbTeam = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
 
   /**
-   * 创建Ns 球队
+   * 创建NSFB 球队
    * @param payload - 球队数据
    * @param onSuccess - 创建成功后的回调函数（可选）
    */
-  const createNsTeam = useCallback(
-    async (payload: CreateNsTeamPayload, onSuccess?: () => void) => {
+  const createNsFbTeam = useCallback(
+    async (payload: CreateNsFbTeamPayload, onSuccess?: () => void) => {
       setLoading(true)
       setError(null)
       try {
@@ -106,14 +117,14 @@ export const useCreateNsTeam = () => {
           gb: payload.gb.trim(),
           en: payload.en.trim(),
           icon: payload.icon.trim(),
-          tag: payload.tag,
+          rank: payload.rank.trim(),
         }
 
         const res = await apiFetch(API_ENDPOINTS.NS_FB_TEAMS, {
           method: "POST",
           body: JSON.stringify(teamPayload),
         })
-        await handleApiResponse(res, "create Ns team team")
+        await handleApiResponse(res, "create NsFB team team")
         onSuccess?.()
       } catch (err) {
         setError(err as Error)
@@ -130,14 +141,14 @@ export const useCreateNsTeam = () => {
     []
   )
 
-  return { createNsTeam, loading, error }
+  return { createNsFbTeam, loading, error }
 }
 
-export const useUpdateNsTeam = () => {
+export const useUpdateNsFbTeam = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
 
-  const updateNsTeam = useCallback(
+  const updateNsFbTeam = useCallback(
     async (
       {
         id,
@@ -156,7 +167,7 @@ export const useUpdateNsTeam = () => {
           method: "PUT",
           body: JSON.stringify(updates),
         })
-        await handleApiResponse(res, "update Ns team team")
+        await handleApiResponse(res, "update NsFB team team")
         onSuccess?.()
       } catch (err) {
         setError(err as Error)
@@ -172,14 +183,14 @@ export const useUpdateNsTeam = () => {
     []
   )
 
-  return { updateNsTeam, loading, error }
+  return { updateNsFbTeam, loading, error }
 }
 
-export const useDeleteNsTeam = () => {
+export const useDeleteNsFbTeam = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Error | null>(null)
 
-  const deleteNsTeam = useCallback(
+  const deleteNsFbTeam = useCallback(
     async (id: number, onSuccess?: () => void) => {
       setLoading(true)
       setError(null)
@@ -188,11 +199,11 @@ export const useDeleteNsTeam = () => {
         const res = await apiFetch(`${API_ENDPOINTS.NS_FB_TEAMS}/${id}`, {
           method: "DELETE",
         })
-        await handleApiResponse(res, "delete Ns team team")
+        await handleApiResponse(res, "delete NsFB team team")
         onSuccess?.()
       } catch (err) {
         setError(err as Error)
-        console.error("[useDeleteNsTeam] error:", err)
+        console.error("[useDeleteNsFbTeam] error:", err)
         // 显示用户友好的错误提示
         toast.add({
           type: "warning",
@@ -205,5 +216,5 @@ export const useDeleteNsTeam = () => {
     []
   )
 
-  return { deleteNsTeam, loading, error }
+  return { deleteNsFbTeam, loading, error }
 }

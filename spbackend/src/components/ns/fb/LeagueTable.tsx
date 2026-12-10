@@ -347,8 +347,9 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
                 sortOrder={sortOrder}
               />
             </TableHead>
-            <TableHead className="cursor-pointer hover:bg-muted/50"
-                       onClick={() => handleSort("lid")}
+            <TableHead
+              className="cursor-pointer hover:bg-muted/50"
+              onClick={() => handleSort("lid")}
             >
               Lid{" "}
               <SortIcon
@@ -360,7 +361,7 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
             <TableHead>Zh</TableHead>
             <TableHead>Gb</TableHead>
             <TableHead>En</TableHead>
-            <TableHead>Color</TableHead>
+            <TableHead>Icon</TableHead>
             <TableHead>Country</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
@@ -390,7 +391,9 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
             sortedNsLeagueList.map((league) => (
               <TableRow key={league.id}>
                 <TableCell>{league.id}</TableCell>
-                <TableCell>{league.lid}</TableCell>
+                <TableCell style={{ backgroundColor: league.color }}>
+                  {league.lid}
+                </TableCell>
                 <TableCell>
                   <Link
                     to={`/ns/fb/teams/${league.lid}`}
@@ -402,7 +405,23 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
                 </TableCell>
                 <TableCell>{league.gb}</TableCell>
                 <TableCell>{league.en}</TableCell>
-                <TableCell>{league.color}</TableCell>
+                <TableCell>
+                  <img
+                    src={
+                      league.icon
+                        ? `/data/ns/fb/${league.icon}`
+                        : "/data/ns/nba/files/team/noflag.gif"
+                    }
+                    alt={league.zh}
+                    className="h-8 w-8 rounded-full"
+                    onError={(e) => {
+                      const img = e.currentTarget as HTMLImageElement
+                      if (img.src !== "/data/ns/nba/files/team/noflag.gif") {
+                        img.src = "/data/ns/nba/files/team/noflag.gif"
+                      }
+                    }}
+                  />
+                </TableCell>
                 <TableCell>{league.country?.zh || "无"}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
@@ -484,7 +503,6 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
         </TableFooter>
       </Table>
 
-
       {/* ========== 编辑联赛弹窗 ========== */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
@@ -494,14 +512,17 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
           {/* 仅当 editingLeague 存在时渲染表单 */}
           {editingLeague && (
             <div className="space-y-4">
-
-
               <div>
                 <label className="text-xs font-medium">Lid</label>
                 <Input
                   placeholder="输入联赛ID"
                   value={editingLeague.lid}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, lid: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setEditingLeague({
+                      ...editingLeague,
+                      lid: Number(e.target.value),
+                    })
+                  }
                   className="w-full"
                 />
               </div>
@@ -510,7 +531,9 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
                 <Input
                   placeholder="输入联赛名称"
                   value={editingLeague.zh}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, zh: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({ ...editingLeague, zh: e.target.value })
+                  }
                   className="w-full"
                 />
               </div>
@@ -519,7 +542,9 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
                 <Input
                   placeholder="输入联赛Gb"
                   value={editingLeague.gb}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, gb: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({ ...editingLeague, gb: e.target.value })
+                  }
                   className="w-full"
                 />
               </div>
@@ -528,7 +553,9 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
                 <Input
                   placeholder="输入联赛En"
                   value={editingLeague.en}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, en: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({ ...editingLeague, en: e.target.value })
+                  }
                   className="w-full"
                 />
               </div>
@@ -537,7 +564,12 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
                 <Input
                   placeholder="输入联赛颜色"
                   value={editingLeague.color}
-                  onChange={(e) => setEditingLeague({ ...editingLeague, color: e.target.value })}
+                  onChange={(e) =>
+                    setEditingLeague({
+                      ...editingLeague,
+                      color: e.target.value,
+                    })
+                  }
                   className="w-full"
                 />
               </div>
@@ -548,13 +580,15 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
                   placeholder="输入联赛国家ID"
                   value={editingLeague.country_id}
                   onChange={(e) =>
-                    setEditingLeague({ ...editingLeague, country_id: Number(e.target.value) })
+                    setEditingLeague({
+                      ...editingLeague,
+                      country_id: Number(e.target.value),
+                    })
                   }
                   className="w-full"
                 />
               </div>
             </div>
-
           )}
           <DialogFooter>
             {/* 更新按钮 */}
@@ -564,7 +598,6 @@ export const LeagueTable = ({ countryId = 0, countryName }: LeagueTableProps) =>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
     </div>
   )
 }

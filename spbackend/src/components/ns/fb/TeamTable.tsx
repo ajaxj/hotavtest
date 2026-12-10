@@ -1,9 +1,9 @@
 import {
-  useNsTeamsPage,
-  type CreateNsTeamPayload,
-  useDeleteNsTeam,
-  useCreateNsTeam,
-  useUpdateNsTeam,
+  useNsFbTeamsPage,
+  type CreateNsFbTeamPayload,
+  useDeleteNsFbTeam,
+  useCreateNsFbTeam,
+  useUpdateNsFbTeam,
 } from "@/hooks/ns/fb/use-team"
 import type { NsFbTeam } from "@/types"
 // UI 组件：表格相关
@@ -48,10 +48,10 @@ type SortOrder = "asc" | "desc"
  * 当字段是当前排序字段时，显示升序/降序箭头
  */
 const SortIcon = ({
-  field,
-  sortField,
-  sortOrder,
-}: {
+                    field,
+                    sortField,
+                    sortOrder,
+                  }: {
   field: SortField
   sortField: SortField
   sortOrder: SortOrder
@@ -80,8 +80,8 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
   // ======== 搜索与排序状态 ========
   const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
   const [keyword, setKeyword] = useState("") // 实际提交到服务端的搜索关键词（防抖后）
-  const [sortField, setSortField] = useState<SortField>("tid") // 排序字段，默认按球队ID
-  const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认升序
+  const [sortField, setSortField] = useState<SortField>("tid") // 排序字段，默认按创建时间
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
 
   // 搜索关键词防抖：输入停止 300ms 后再提交到服务端，避免每次按键都发请求
   // 同时重置到第一页，保证分页从搜索结果开头展示
@@ -94,23 +94,23 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
   }, [searchTerm])
 
   // ======== 弹窗状态 ========
-  const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建球队弹窗开关
+  const [createDialogOpen, setCreateDialogOpen] = useState(false) // 创建联赛弹窗开关
   const [editDialogOpen, setEditDialogOpen] = useState(false) // 编辑球队弹窗开关
   const [editingTeam, setEditingTeam] = useState<NsFbTeam | null>(null) // 当前编辑的球队对象
 
   // ======== 创建球队表单状态 ========
-  const [newNsTeamTid, setNewNsTeamTid] = useState(0) // 新球队ID
-  const [newNsTeamZh, setNewNsTeamZh] = useState("") // 新球队名字
-  const [newNsTeamGb, setNewNsTeamGb] = useState("") // 新球队Gb
-  const [newNsTeamEn, setNewNsTeamEn] = useState("") // 新球队En
-  const [newNsTeamIcon, setNewNsTeamIcon] = useState("") // 新球队Icon
-  const [newNsTeamTag, setNewNsTeamTag] = useState(0) // 新球队Tag
+  const [newNsFbTeamTid, setNewNsFbTeamTid] = useState(0) // 新球队ID
+  const [newNsFbTeamZh, setNewNsFbTeamZh] = useState("") // 新球队名字
+  const [newNsFbTeamGb, setNewNsFbTeamGb] = useState("") // 新球队Gb
+  const [newNsFbTeamEn, setNewNsFbTeamEn] = useState("") // 新球队En
+  const [newNsFbTeamIcon, setNewNsFbTeamIcon] = useState("") // 新球队Icon
+  const [newNsFbTeamRank, setNewNsFbTeamRank] = useState("") // 新球队Rank
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useNsTeamsPage(page, pageSize, keyword, leagueId) //查询NS球队列表（带服务端搜索与联赛过滤）
-  const { deleteNsTeam, loading: deleting } = useDeleteNsTeam() //删除NS球队
-  const { createNsTeam, loading: creating } = useCreateNsTeam() //添加NS球队
-  const { updateNsTeam, loading: updating } = useUpdateNsTeam() //更新NS球队
+  const { data, loading, error, refetch } = useNsFbTeamsPage(page, pageSize, keyword, leagueId) //查询NS球队列表（带服务端搜索与联赛过滤）
+  const { deleteNsFbTeam, loading: deleting } = useDeleteNsFbTeam() //删除NS球队
+  const { createNsFbTeam, loading: creating } = useCreateNsFbTeam() //添加NS球队
+  const { updateNsFbTeam, loading: updating } = useUpdateNsFbTeam() //更新NS球队
 
   // 联赛切换时重置到第一页，避免停留在超出范围的页码。
   // 使用渲染期间调整状态的模式（React 官方推荐），避免 useEffect 中同步 setState 导致级联渲染
@@ -125,7 +125,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
 
   // ======== 前端排序 ========
   // 使用展开运算符创建副本，避免修改原数组
-  const sortedNsTeamList = [...(data?.data || [])].sort((a, b) => {
+  const sortedNsFbTeamList = [...(data?.data || [])].sort((a, b) => {
     let comparison = 0
     switch (sortField) {
       // case "zh":
@@ -158,29 +158,29 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
   }
 
   //添加NsTeam
-  const handleCreateNsTeam = async () => {
-    if (!newNsTeamZh.trim()) return
-    if (!newNsTeamGb.trim()) return
-    if (!newNsTeamIcon.trim()) return
-    if (!newNsTeamEn.trim()) return
+  const handleCreateNsFbTeam = async () => {
+    if (!newNsFbTeamZh.trim()) return
+    if (!newNsFbTeamGb.trim()) return
+    if (!newNsFbTeamIcon.trim()) return
+    if (!newNsFbTeamEn.trim()) return
 
-    const payload: CreateNsTeamPayload = {
-      tid: newNsTeamTid,
-      zh: newNsTeamZh,
-      gb: newNsTeamGb,
-      en: newNsTeamEn,
-      icon: newNsTeamIcon,
-      tag: newNsTeamTag,
+    const payload: CreateNsFbTeamPayload = {
+      tid: newNsFbTeamTid,
+      zh: newNsFbTeamZh,
+      gb: newNsFbTeamGb,
+      en: newNsFbTeamEn,
+      icon: newNsFbTeamIcon,
+      rank: newNsFbTeamRank,
     }
-    await createNsTeam(payload, () => {
+    await createNsFbTeam(payload, () => {
       refetch()
       setCreateDialogOpen(false)
-      setNewNsTeamTid(0)
-      setNewNsTeamZh("")
-      setNewNsTeamGb("")
-      setNewNsTeamEn("")
-      setNewNsTeamIcon("")
-      setNewNsTeamTag(0)
+      setNewNsFbTeamTid(0)
+      setNewNsFbTeamZh("")
+      setNewNsFbTeamGb("")
+      setNewNsFbTeamEn("")
+      setNewNsFbTeamIcon("")
+      setNewNsFbTeamRank("")
       toast.add({
         type: "success",
         description: "添加球队成功",
@@ -188,10 +188,10 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
     })
   }
 
-  //更新NsTeam
-  const handleEditNsTeam = async () => {
+  //更新NsFbTeam
+  const handleEditNsFbTeam = async () => {
     if (!editingTeam) return
-    await updateNsTeam({ id: editingTeam.id, updates: editingTeam }, () => {
+    await updateNsFbTeam({ id: editingTeam.id, updates: editingTeam }, () => {
       refetch()
       setEditDialogOpen(false)
       setEditingTeam(null)
@@ -207,9 +207,9 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
     setEditDialogOpen(true)
   }
 
-  //删除NsTeam
-  const handleDeleteNsTeam = async (id: number) => {
-    await deleteNsTeam(id, () => {
+  //删除NsBsTeam
+  const handleDeleteNsFbTeam = async (id: number) => {
+    await deleteNsFbTeam(id, () => {
       refetch()
     })
   }
@@ -249,7 +249,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
           />
         </div>
 
-        {/* 创建球队弹窗 */}
+
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger>
             <Button>
@@ -266,8 +266,8 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
                 <label className="text-xs font-medium">Tid</label>
                 <Input
                   placeholder="输入球队ID"
-                  value={newNsTeamTid}
-                  onChange={(e) => setNewNsTeamTid(Number(e.target.value))}
+                  value={newNsFbTeamTid}
+                  onChange={(e) => setNewNsFbTeamTid(Number(e.target.value))}
                   className="w-full"
                 />
               </div>
@@ -275,8 +275,8 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
                 <label className="text-xs font-medium">Zh</label>
                 <Input
                   placeholder="输入球队名称"
-                  value={newNsTeamZh}
-                  onChange={(e) => setNewNsTeamZh(e.target.value)}
+                  value={newNsFbTeamZh}
+                  onChange={(e) => setNewNsFbTeamZh(e.target.value)}
                   className="w-full"
                 />
               </div>
@@ -284,26 +284,26 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
                 <label className="text-xs font-medium">Gb</label>
                 <Input
                   placeholder="输入球队Gb"
-                  value={newNsTeamGb}
-                  onChange={(e) => setNewNsTeamGb(e.target.value)}
+                  value={newNsFbTeamGb}
+                  onChange={(e) => setNewNsFbTeamGb(e.target.value)}
                   className="w-full"
                 />
               </div>
               <div>
                 <label className="text-xs font-medium">En</label>
                 <Input
-                  placeholder="输入球队En"
-                  value={newNsTeamEn}
-                  onChange={(e) => setNewNsTeamEn(e.target.value)}
+                  placeholder="输入联赛En"
+                  value={newNsFbTeamEn}
+                  onChange={(e) => setNewNsFbTeamEn(e.target.value)}
                   className="w-full"
                 />
               </div>
               <div>
-                <label className="text-xs font-medium">Icon</label>
+                <label className="text-xs font-medium">Rank</label>
                 <Input
-                  placeholder="输入球队图标"
-                  value={newNsTeamIcon}
-                  onChange={(e) => setNewNsTeamIcon(e.target.value)}
+                  placeholder="输入球队排名"
+                  value={newNsFbTeamRank}
+                  onChange={(e) => setNewNsFbTeamRank(e.target.value)}
                   className="w-full"
                 />
               </div>
@@ -311,8 +311,8 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
             <DialogFooter>
               {/* 提交按钮：创建中或标题为空时禁用 */}
               <Button
-                onClick={handleCreateNsTeam}
-                disabled={creating || !newNsTeamZh.trim()}
+                onClick={handleCreateNsFbTeam}
+                disabled={creating || !newNsFbTeamZh.trim()}
               >
                 {creating ? "创建中..." : "创建"}
               </Button>
@@ -347,10 +347,12 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
                 sortOrder={sortOrder}
               />
             </TableHead>
-            <TableHead>Zh</TableHead>
-            <TableHead>Gb</TableHead>
+            <TableHead>ZH</TableHead>
+            <TableHead>GB</TableHead>
             <TableHead>En</TableHead>
             <TableHead>Icon</TableHead>
+            {/*<TableHead>Ltype</TableHead>*/}
+            {/*<TableHead>CountryId</TableHead>*/}
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -365,7 +367,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
                 加载中...
               </TableCell>
             </TableRow>
-          ) : sortedNsTeamList.length === 0 ? (
+          ) : sortedNsFbTeamList.length === 0 ? (
             // 空数据状态
             <TableRow>
               <TableCell
@@ -376,14 +378,32 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
               </TableCell>
             </TableRow>
           ) : (
-            sortedNsTeamList.map((team) => (
+            sortedNsFbTeamList.map((team) => (
               <TableRow key={team.id}>
                 <TableCell>{team.id}</TableCell>
                 <TableCell>{team.tid}</TableCell>
                 <TableCell>{team.zh}</TableCell>
                 <TableCell>{team.gb}</TableCell>
                 <TableCell>{team.en}</TableCell>
-                <TableCell>{team.icon}</TableCell>
+                <TableCell>
+                  <TableCell>
+                    <img
+                      src={
+                        team.icon
+                          ? `/data/ns/fb/${team.icon}`
+                          : "/data/ns/fb/files/team/noflag.gif"
+                      }
+                      alt={team.zh}
+                      className="w-8 h-8 rounded-full"
+                      onError={(e) => {
+                        const img = e.currentTarget as HTMLImageElement
+                        if (img.src !== "/data/ns/nba/files/team/noflag.gif") {
+                          img.src = "/data/ns/nba/files/team/noflag.gif"
+                        }
+                      }}
+                    />
+                  </TableCell>
+                </TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Button
@@ -398,7 +418,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
                     <Button
                       size="icon-xs"
                       variant="ghost"
-                      onClick={() => handleDeleteNsTeam(team.id)}
+                      onClick={() => handleDeleteNsFbTeam(team.id)}
                       disabled={deleting}
                     >
                       <TrashIcon className="size-3" />
@@ -464,19 +484,19 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
         </TableFooter>
       </Table>
 
-      {/* ========== 编辑球队弹窗 ========== */}
+      {/* ========== 编辑联赛弹窗 ========== */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>编辑球队</DialogTitle>
+            <DialogTitle>编辑联赛</DialogTitle>
           </DialogHeader>
           {/* 仅当 editingTeam 存在时渲染表单 */}
           {editingTeam && (
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-medium">Tid</label>
+                <label className="text-xs font-medium">Lid</label>
                 <Input
-                  placeholder="输入球队ID"
+                  placeholder="输入联赛ID"
                   value={editingTeam.tid}
                   onChange={(e) =>
                     setEditingTeam({
@@ -490,7 +510,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
               <div>
                 <label className="text-xs font-medium">Zh</label>
                 <Input
-                  placeholder="输入球队名称"
+                  placeholder="输入联赛名称"
                   value={editingTeam.zh}
                   onChange={(e) =>
                     setEditingTeam({ ...editingTeam, zh: e.target.value })
@@ -501,7 +521,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
               <div>
                 <label className="text-xs font-medium">Gb</label>
                 <Input
-                  placeholder="输入球队Gb"
+                  placeholder="输入联赛Gb"
                   value={editingTeam.gb}
                   onChange={(e) =>
                     setEditingTeam({ ...editingTeam, gb: e.target.value })
@@ -512,7 +532,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
               <div>
                 <label className="text-xs font-medium">En</label>
                 <Input
-                  placeholder="输入球队En"
+                  placeholder="输入联赛En"
                   value={editingTeam.en}
                   onChange={(e) =>
                     setEditingTeam({ ...editingTeam, en: e.target.value })
@@ -535,7 +555,7 @@ export const TeamTable = ({ leagueId = 0, leagueName }: TeamTableProps) => {
           )}
           <DialogFooter>
             {/* 更新按钮 */}
-            <Button onClick={handleEditNsTeam} disabled={updating}>
+            <Button onClick={handleEditNsFbTeam} disabled={updating}>
               {updating ? "更新中..." : "更新"}
             </Button>
           </DialogFooter>

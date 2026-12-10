@@ -91,26 +91,7 @@ const data = {
 
       ],
     },
-    {
-      title: "Titan",
-      url: "#",
-      icon: Bot,
-      items: [
-        {
-          title: "联赛列表",
-          url: "/titan/fb/league-list",
-        },
-        {
-          title: "Team列表",
-          url: "/titan/fb/team-list",
-        },
-        {
-          title: "比赛列表",
-          url: "/titan/fb/match-list",
-        },
 
-      ],
-    },
     {
       title: "NowScore Football",
       url: "#",
