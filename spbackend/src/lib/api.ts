@@ -12,10 +12,6 @@ export const API_ENDPOINTS = {
   LOG_INFOS: `${API_BASE_URL}/v1/log_infos`,
   FETCH_SITES: `${API_BASE_URL}/v1/fetch_sites`,
 
-  // TITAN_FB_TEAMS: `${API_BASE_URL}/v1/titan/fb/teams`,
-  // TITAN_FB_LEAGUES: `${API_BASE_URL}/v1/titan/fb/leagues`,
-  // TITAN_FB_MATCHES: `${API_BASE_URL}/v1/titan/fb/matches`,
-
   NS_FB_COUNTRIES: `${API_BASE_URL}/v1/ns/fb/countries`,
   NS_FB_TEAMS: `${API_BASE_URL}/v1/ns/fb/teams`,
   NS_FB_LEAGUES: `${API_BASE_URL}/v1/ns/fb/leagues`,
@@ -25,6 +21,14 @@ export const API_ENDPOINTS = {
   NS_BS_TEAMS: `${API_BASE_URL}/v1/ns/bs/teams`,
   NS_BS_LEAGUES: `${API_BASE_URL}/v1/ns/bs/leagues`,
   NS_BS_MATCHES: `${API_BASE_URL}/v1/ns/bs/matches`,
+
+  TITAN_FB_LEAGUES: `${API_BASE_URL}/v1/titan/fb/leagues`,
+  TITAN_FB_TEAMS: `${API_BASE_URL}/v1/titan/fb/teams`,
+  TITAN_FB_MATCHES: `${API_BASE_URL}/v1/titan/fb/matches`,
+
+  TITAN_BS_LEAGUES: `${API_BASE_URL}/v1/titan/bs/leagues`,
+  TITAN_BS_TEAMS: `${API_BASE_URL}/v1/titan/bs/teams`,
+  TITAN_BS_MATCHES: `${API_BASE_URL}/v1/titan/bs/matches`,
 }
 
 // API 请求配置选项接口，继承原生 RequestInit

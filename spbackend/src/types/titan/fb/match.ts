@@ -1,16 +1,20 @@
-import type { TitanFbTeam, TitanFbLeague } from "@/types"
+import type { TitanFbTeam, TitanFbLeague, TitanFbCountry } from "@/types"
+
+
+
 
 interface TitanFbMatch {
   id: number
   mid: number
   match_time: string
   league_id: number
-  league: TitanFbLeague
+  league?: TitanFbLeague
   home_id: number
-  home_team: TitanFbTeam
+  home_team?: TitanFbTeam
   away_id: number
-  away_team: TitanFbTeam
+  away_team?: TitanFbTeam
   country_id: number
+  country?: TitanFbCountry
   status: number
   home_score: number
   away_score: number

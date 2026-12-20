@@ -1,25 +1,25 @@
-//http://127.0.0.1:42106/v1/titan_leagues
-// {
-//   "id": 128,
-//   "lid": 2149,
-//   "zh": "所罗岛联",
-//   "gb": "所羅島聯",
-//   "en": "",
-//   "color": "#666600",
-//   "ltype": 0,
-//   "country_id": 172
-// },
 
+import type { TitanFbCountry } from "@/types"
 
 interface TitanFbLeague {
   id: number
   lid: number
+  ord: number
   zh: string
   gb: string
   en: string
+  zhl: string
+  gbl: string
+  enl: string
+  icon: string
   color: string
-  ltype: number
   country_id: number
+  country?: TitanFbCountry
+  content: string
+  cup: number
+  subcup: number
+  curyear: string
+  years: string
 }
 
 interface TitanFbLeaguePage {
