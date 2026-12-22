@@ -6,6 +6,10 @@ export * from './titan/fb/league.ts';
 export * from './titan/fb/team';
 export * from './titan/fb/match';
 export * from './titan/fb/country';
+export * from './titan/bs/country';
+export * from './titan/bs/team';
+export * from './titan/bs/league';
+export * from './titan/bs/match';
 
 
 export * from './ns/fb/country.ts';

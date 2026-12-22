@@ -22,10 +22,12 @@ export const API_ENDPOINTS = {
   NS_BS_LEAGUES: `${API_BASE_URL}/v1/ns/bs/leagues`,
   NS_BS_MATCHES: `${API_BASE_URL}/v1/ns/bs/matches`,
 
+  TITAN_FB_COUNTRIES: `${API_BASE_URL}/v1/titan/fb/countries`,
   TITAN_FB_LEAGUES: `${API_BASE_URL}/v1/titan/fb/leagues`,
   TITAN_FB_TEAMS: `${API_BASE_URL}/v1/titan/fb/teams`,
   TITAN_FB_MATCHES: `${API_BASE_URL}/v1/titan/fb/matches`,
 
+  TITAN_BS_COUNTRIES: `${API_BASE_URL}/v1/titan/bs/countries`,
   TITAN_BS_LEAGUES: `${API_BASE_URL}/v1/titan/bs/leagues`,
   TITAN_BS_TEAMS: `${API_BASE_URL}/v1/titan/bs/teams`,
   TITAN_BS_MATCHES: `${API_BASE_URL}/v1/titan/bs/matches`,

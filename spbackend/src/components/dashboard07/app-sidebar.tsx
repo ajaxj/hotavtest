@@ -117,6 +117,30 @@ const data = {
       ],
     },
     {
+      title: "Titan Football",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "国家列表",
+          url: "/titan/fb/country-list",
+        },
+        {
+          title: "联赛列表",
+          url: "/titan/fb/league-list",
+        },
+        {
+          title: "Team列表",
+          url: "/titan/fb/team-list",
+        },
+        {
+          title: "比赛列表",
+          url: "/titan/fb/match-list",
+        },
+
+      ],
+    },
+    {
       title: "NowScore Basketball",
       url: "#",
       icon: Bot,
@@ -132,6 +156,25 @@ const data = {
         {
           title: "Team列表",
           url: "/ns/bs/team-list",
+        },
+      ],
+    },
+    {
+      title: "Titan Basketball",
+      url: "#",
+      icon: Bot,
+      items: [
+        {
+          title: "国家列表",
+          url: "/titan/bs/country-list",
+        },
+        {
+          title: "联赛列表",
+          url: "/titan/bs/league-list",
+        },
+        {
+          title: "Team列表",
+          url: "/titan/bs/team-list",
         },
       ],
     },

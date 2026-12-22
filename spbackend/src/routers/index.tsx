@@ -16,12 +16,25 @@ import FbLeagueByCountryList from "@/pages/ns/fb/LeagueByCountryList.tsx"
 import FbTeamByLeagueList from "@/pages/ns/fb/TeamByLeagueList.tsx"
 import FbMatchList from "@/pages/ns/fb/MatchList.tsx"
 
+import TitanFbCountryList from "@/pages/titan/fb/CountryList.tsx"
+import TitanFbLeagueList from "@/pages/titan/fb/LeagueList.tsx"
+import TitanFbTeamList from "@/pages/titan/fb/TeamList.tsx"
+import TitanFbLeagueByCountryList from "@/pages/titan/fb/LeagueByCountryList.tsx"
+import TitanFbTeamByLeagueList from "@/pages/titan/fb/TeamByLeagueList.tsx"
+import TitanFbMatchList from "@/pages/titan/fb/MatchList.tsx"
+
 
 import BsCountryList from "@/pages/ns/bs/CountryList.tsx"
 import BsLeagueList from "@/pages/ns/bs/LeagueList.tsx"
 import BsLeagueByCountryList from "@/pages/ns/bs/LeagueByCountryList.tsx"
 import BsTeamList from "@/pages/ns/bs/TeamList.tsx"
 import BsTeamByLeagueList from "@/pages/ns/bs/TeamByLeagueList.tsx"
+
+import TitanBsCountryList from "@/pages/titan/bs/CountryList.tsx"
+import TitanBsLeagueList from "@/pages/titan/bs/LeagueList.tsx"
+import TitanBsLeagueByCountryList from "@/pages/titan/bs/LeagueByCountryList.tsx"
+import TitanBsTeamList from "@/pages/titan/bs/TeamList.tsx"
+import TitanBsTeamByLeagueList from "@/pages/titan/bs/TeamByLeagueList.tsx"
 import ArticleList from "@/pages/article/ArticleList.tsx"
 import CategoryList from "@/pages/article/CategoryList.tsx"
 import FetchSiteList from "@/pages/sys/FetchSiteList.tsx"
@@ -144,6 +157,56 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: "/titan/fb/country-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanFbCountryList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/titan/fb/league-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanFbLeagueList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/titan/fb/team-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanFbTeamList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/titan/fb/match-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanFbMatchList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        // 按国家筛选联赛列表：路由参数 countryId 透传给 LeagueTable 作为过滤条件
+        path: "/titan/fb/leagues/:countryId",
+        element: (
+          // <ProtectedRoute>
+          <TitanFbLeagueByCountryList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        // 按联赛筛选球队列表：路由参数 leagueId（联赛 lid）透传给 TeamTable 作为过滤条件
+        path: "/titan/fb/teams/:leagueId",
+        element: (
+          // <ProtectedRoute>
+          <TitanFbTeamByLeagueList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
         path: "/ns/bs/country-list",
         element: (
           // <ProtectedRoute>
@@ -182,6 +245,48 @@ export const router = createBrowserRouter([
         element: (
           // <ProtectedRoute>
           <BsTeamList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/titan/bs/country-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanBsCountryList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/titan/bs/league-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanBsLeagueList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        // 按国家筛选联赛列表：路由参数 countryId 透传给 LeagueTable 作为过滤条件
+        path: "/titan/bs/leagues/:countryId",
+        element: (
+          // <ProtectedRoute>
+          <TitanBsLeagueByCountryList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        // 按联赛筛选球队列表：路由参数 leagueId（联赛 lid）透传给 TeamTable 作为过滤条件
+        path: "/titan/bs/teams/:leagueId",
+        element: (
+          // <ProtectedRoute>
+          <TitanBsTeamByLeagueList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/titan/bs/team-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanBsTeamList />
           // </ProtectedRoute>
         ),
       },
