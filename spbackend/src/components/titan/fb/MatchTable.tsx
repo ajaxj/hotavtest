@@ -35,8 +35,45 @@ import {
 } from "@/components/ui/dialog.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { toast } from "@/components/ui/toast.tsx"
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select"
 
+/** 比赛状态文案映射：-999 代表不过滤（全部） */
+const statusLabels: Record<number, string> = {
+  [-999]: "全部",
+  0: "未开始",
+  1: "进行中",
+  [-1]: "已结束",
+}
 
+/** 状态过滤下拉可选项 */
+const statusFilterOptions = Object.entries(statusLabels).map(([value, label]) => ({
+  value: Number(value),
+  label,
+}))
+
+/**
+ * 将时间字符串转换为北京时间（UTC+8）并格式化为 年-月-日 时:分:秒
+ * 解析失败或空值时返回 "-"
+ */
+const formatBeijingTime = (time: string): string => {
+  if (!time) return "-"
+  const date = new Date(time)
+  if (Number.isNaN(date.getTime())) return "-"
+  // 北京时间固定为 UTC+8，无夏令时，直接偏移后取 UTC 字段
+  const beijing = new Date(date.getTime() + 8 * 60 * 60 * 1000)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${beijing.getUTCFullYear()}-${pad(beijing.getUTCMonth() + 1)}-${pad(
+    beijing.getUTCDate()
+  )} ${pad(beijing.getUTCHours())}:${pad(beijing.getUTCMinutes())}:${pad(
+    beijing.getUTCSeconds()
+  )}`
+}
 
 /** 可排序的字段类型 */
 type SortField = "id" | "mid"
@@ -66,6 +103,7 @@ export const MatchTable = () => {
 
   // ======== 搜索与排序状态 ========
   const [searchTerm, setSearchTerm] = useState("") // 搜索关键词
+  const [statusFilter, setStatusFilter] = useState(-999) // 状态过滤，-999 为全部
   const [sortField, setSortField] = useState<SortField>("mid") // 排序字段，默认按创建时间
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc") // 排序方向，默认降序（最新在前）
 
@@ -85,7 +123,7 @@ export const MatchTable = () => {
   const [newTitanMatchStatus, setNewTitanMatchStatus] = useState(0) // 新状态
 
   // ======== 调用自定义 Hooks ========
-  const { data, loading, error, refetch } = useTitanMatchesPage(page, pageSize) //查询TITAN比赛列表
+  const { data, loading, error, refetch } = useTitanMatchesPage(page, pageSize, "", statusFilter) //查询TITAN比赛列表
   const { deleteTitanMatch, loading: deleting } = useDeleteTitanMatch() //删除TITAN比赛
   const { createTitanMatch, loading: creating } = useCreateTitanMatch() //添加TITAN比赛
   const { updateTitanMatch, loading: updating } = useUpdateTitanMatch() //更新TITAN比赛
@@ -93,6 +131,8 @@ export const MatchTable = () => {
   // ======== 前端搜索过滤 这里接口过来的data，需要套一个默认查询，然后再给table,好处是可以搜索，而且最后一页删除所有数据不会出错========
   // 注意：这里只在当前已加载的页面数据内搜索，不是服务端全量搜索
   const filteredTitanMatch = (data?.data || []).filter((match) => {
+    // 状态过滤：-999 为全部，其余按状态精确匹配
+    if (statusFilter !== -999 && match.status !== statusFilter) return false
     const trimmed = searchTerm.trim()
     if (!trimmed) return true
     return match.mid === Number(trimmed)
@@ -214,15 +254,40 @@ export const MatchTable = () => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        {/* 搜索输入框 */}
-        <div className="relative max-w-sm flex-1">
-          <SearchIcon className="absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
-          <Input
-            placeholder="搜索比赛..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-8" // 左侧内边距留出图标位置
-          />
+        <div className="flex items-center gap-2 flex-1">
+          {/* 搜索输入框 */}
+          <div className="relative max-w-sm flex-1">
+            <SearchIcon className="absolute top-2 left-2.5 size-3.5 text-muted-foreground" />
+            <Input
+              placeholder="搜索比赛..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-8" // 左侧内边距留出图标位置
+            />
+          </div>
+
+          {/* 状态过滤下拉 */}
+          <Select
+            value={String(statusFilter)}
+            onValueChange={(v) => {
+              if (!v) return
+              setStatusFilter(Number(v))
+              setPage(0) // 切换状态后回到第一页，避免停留在不存在的页码
+            }}
+          >
+            <SelectTrigger size="sm" className="w-[130px]">
+              <SelectValue>
+                {statusLabels[statusFilter] ?? "全部"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {statusFilterOptions.map((opt) => (
+                <SelectItem key={opt.value} value={String(opt.value)}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* 创建TitanMatch弹窗 */}
@@ -371,13 +436,13 @@ export const MatchTable = () => {
               <TableRow key={match.id}>
                 <TableCell>{match.id}</TableCell>
                 <TableCell>{match.mid}</TableCell>
-                <TableCell>{match.match_time}</TableCell>
+                <TableCell>{formatBeijingTime(match.match_time)}</TableCell>
                 <TableCell>{match.league?.zh || "-"}</TableCell>
                 <TableCell>{match.home_team?.zh || "-"}</TableCell>
                 <TableCell>{match.away_team?.zh || "-"}</TableCell>
                 <TableCell>{match.home_score}</TableCell>
                 <TableCell>{match.away_score}</TableCell>
-                <TableCell>{match.status}</TableCell>
+                <TableCell>{statusLabels[match.status] ?? `未知(${match.status})`}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Button

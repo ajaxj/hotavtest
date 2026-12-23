@@ -34,7 +34,8 @@ export interface CreateTitanMatchPayload {
 const fetchTitanMatches = async (
   page: number = 0,
   pageSize: number = 10,
-  keyword: string = ""
+  keyword: string = "",
+  status: number = -999,
 ): Promise<TitanFbMatchPage> => {
   const trimmedKeyword = keyword.trim()
   let url: string
@@ -44,6 +45,10 @@ const fetchTitanMatches = async (
   } else {
     // 构造请求 URL，后端页码从 1 开始，所以 page + 1
     url = `${API_ENDPOINTS.TITAN_FB_MATCHES}?page=${page + 1}&size=${pageSize}`
+  }
+  // 状态过滤：-999 表示不过滤（全部），其余值透传给后端
+  if (status !== -999) {
+    url += `&status=${status}`
   }
   const response = await apiFetch(url, { method: "GET" })
   if (!response.ok) {
@@ -61,7 +66,8 @@ const fetchTitanMatches = async (
 export const useTitanMatchesPage = (
   pageIndex: number,
   pageSize: number,
-  keyword: string = ""
+  keyword: string = "",
+  status: number = -999
 ) => {
   // 任务分页数据状态
   const [data, setData] = useState<TitanFbMatchPage | null>(null)
@@ -75,7 +81,7 @@ export const useTitanMatchesPage = (
     setLoading(true)
     setError(null)
     try {
-      const result = await fetchTitanMatches(pageIndex, pageSize, keyword)
+      const result = await fetchTitanMatches(pageIndex, pageSize, keyword, status)
       setData(result)
     } catch (err) {
       setError(err as Error)
@@ -83,7 +89,7 @@ export const useTitanMatchesPage = (
       // 无论成功失败，最终都关闭加载状态
       setLoading(false)
     }
-  }, [pageIndex, pageSize, keyword])
+  }, [pageIndex, pageSize, keyword, status])
 
   // 副作用：在 fetch 函数变化时自动加载数据
   useEffect(() => {
