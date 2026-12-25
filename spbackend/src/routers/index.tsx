@@ -35,6 +35,8 @@ import TitanBsLeagueList from "@/pages/titan/bs/LeagueList.tsx"
 import TitanBsLeagueByCountryList from "@/pages/titan/bs/LeagueByCountryList.tsx"
 import TitanBsTeamList from "@/pages/titan/bs/TeamList.tsx"
 import TitanBsTeamByLeagueList from "@/pages/titan/bs/TeamByLeagueList.tsx"
+import TitanBsMatchList from "@/pages/titan/bs/MatchList.tsx"
+
 import ArticleList from "@/pages/article/ArticleList.tsx"
 import CategoryList from "@/pages/article/CategoryList.tsx"
 import FetchSiteList from "@/pages/sys/FetchSiteList.tsx"
@@ -104,7 +106,6 @@ export const router = createBrowserRouter([
           // </ProtectedRoute>
         ),
       },
-
 
       {
         path: "/ns/fb/country-list",
@@ -287,6 +288,14 @@ export const router = createBrowserRouter([
         element: (
           // <ProtectedRoute>
           <TitanBsTeamList />
+          // </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/titan/bs/match-list",
+        element: (
+          // <ProtectedRoute>
+          <TitanBsMatchList />
           // </ProtectedRoute>
         ),
       },

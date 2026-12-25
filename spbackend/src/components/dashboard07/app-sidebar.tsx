@@ -176,6 +176,10 @@ const data = {
           title: "Team列表",
           url: "/titan/bs/team-list",
         },
+        {
+          title: "比赛列表",
+          url: "/titan/bs/match-list",
+        }
       ],
     },
     {
