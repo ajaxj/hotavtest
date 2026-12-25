@@ -4,7 +4,7 @@
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "hotavtest",
+  "name": "spbackend",
   "compatibility_date": "2026-04-16",
   "pages_build_output_dir": "./dist",
   "observability": {
