@@ -2,12 +2,10 @@
 // serv00 masrtommy
 //https://gin1.zhibo20.com  port:37185
 // export const API_BASE_URL = "https://gin1.zhibo20.com";
-export const API_BASE_URL = "http://localhost:42106";
+// export const API_BASE_URL = "http://localhost:42106";
+export const API_BASE_URL = "https://data.zhibo20.com"
 
-//http://gin2.marstommy.serv00.net/ port:42106 和本地测试用这个
 
-
-// export const API_BASE_URL = "http://gin2.marstommy.serv00.net"
 
 // API 接口端点常量
 export const API_ENDPOINTS = {
