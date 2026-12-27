@@ -35,7 +35,7 @@ const data = {
   },
   teams: [
     {
-      name: "Acme Inc",
+      name: "tv-backend-dev",
       logo: GalleryVerticalEnd,
       plan: "Enterprise",
     },
