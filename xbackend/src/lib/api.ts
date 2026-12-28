@@ -1,7 +1,7 @@
 // API 基础地址
 
-// export const API_BASE_URL = "https://gin1.zhibo20.com";
-export const API_BASE_URL = "http://127.0.0.1:2766";
+export const API_BASE_URL = "https://gin1.zhibo20.com";
+// export const API_BASE_URL = "http://127.0.0.1:2766";
 
 
 // API 接口端点常量
