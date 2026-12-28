@@ -331,7 +331,7 @@ export const TempTvResTable = () => {
               <TableRow key={tvRes.id}>
                 <TableCell>{tvRes.id}</TableCell>
                 <TableCell>{tvRes.title}</TableCell>
-                <TableCell>{tvRes.movie.title}</TableCell>
+                <TableCell>{tvRes.movie.zh}</TableCell>
                 <TableCell>{tvRes.fetch_url}</TableCell>
                 <TableCell>{tvRes.src}</TableCell>
                 <TableCell>{tvRes.status}</TableCell>

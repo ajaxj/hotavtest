@@ -62,7 +62,7 @@ export const TempMovieDetailContent = ({ id }: TempMovieDetailContentProps) => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-3">
-          {movie.title}
+          {movie.zh}
           <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
         </CardTitle>
       </CardHeader>
@@ -78,15 +78,15 @@ export const TempMovieDetailContent = ({ id }: TempMovieDetailContentProps) => {
           </div>
           <div>
             <span className="text-muted-foreground">年份：</span>
-            {movie.years || "-"}
+            -
           </div>
           <div>
             <span className="text-muted-foreground">分级：</span>
-            {movie.level}
+            -
           </div>
           <div>
             <span className="text-muted-foreground">导演：</span>
-            {movie.director || "-"}
+            -
           </div>
           <div>
             <span className="text-muted-foreground">演员：</span>
@@ -94,7 +94,7 @@ export const TempMovieDetailContent = ({ id }: TempMovieDetailContentProps) => {
           </div>
           <div>
             <span className="text-muted-foreground">分类：</span>
-            {movie.category?.name || "-"}
+            {movie.category?.zh || "-"}
           </div>
           <div>
             <span className="text-muted-foreground">HD：</span>
@@ -106,7 +106,7 @@ export const TempMovieDetailContent = ({ id }: TempMovieDetailContentProps) => {
           </div>
           <div>
             <span className="text-muted-foreground">集数：</span>
-            {movie.tv}
+            -
           </div>
           <div>
             <span className="text-muted-foreground">完成状态：</span>

@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/toast.tsx"
  */
 export interface CreateTempMoviePayload {
   zh: string
-  img: string
+  img?: string
   fetch_url: string
   src: number
   status: number
@@ -85,7 +85,7 @@ export const useCreateTempMovie = () => {
 
         const moviePayload = {
           zh: payload.zh.trim(),
-          img: payload.img.trim(),
+          img: payload.img?.trim() ?? "",
           fetch_url: payload.fetch_url.trim(),
           src: payload.src,
           status: payload.status,
